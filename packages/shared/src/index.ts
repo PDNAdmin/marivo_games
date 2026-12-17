@@ -1,3 +1,5 @@
+export * from './protocol'
+
 export const STAGES = ['introduction', 'ceremony', 'reception', 'honeymoon'] as const
 export type Stage = (typeof STAGES)[number]
 
