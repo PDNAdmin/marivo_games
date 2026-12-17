@@ -1,0 +1,15 @@
+{
+  "name": "marivo",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev:game": "npm run dev -w @marivo/game",
+    "build:game": "npm run build -w @marivo/game",
+    "preview:game": "npm run preview -w @marivo/game",
+    "test": "npm run test --workspaces --if-present",
+    "test:engine": "npm run test -w @marivo/engine",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

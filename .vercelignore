@@ -1,0 +1,11 @@
+# The website is static and deploys from the repo root.
+# Keep the game workspace and internal docs out of that deployment.
+/apps
+/packages
+/docs
+/reference
+/package.json
+/package-lock.json
+/tsconfig.base.json
+/CLAUDE.md
+/MARIVO_Virtual_Gaming_Experience_Proposal*.pdf

@@ -1,0 +1,24 @@
+/* Brand tokens copied from css/styles.css. Fonts are imported from the website, not duplicated. */
+@font-face { font-family: 'Anton'; src: url('../../../fonts/Anton-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Quicksand'; src: url('../../../fonts/Quicksand-VariableFont_wght.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+
+:root {
+  --paper: #f7f7f6; --ink: #000012;
+  --pink: #ea5297; --blue: #00b6ed; --green: #75b94e; --orange: #f28a3d;
+  --yellow: #ffce3a; --purple: #352665; --red: #d63e43;
+  --display: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --body: 'Quicksand', 'Trebuchet MS', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--purple); color: var(--paper); font: 500 1rem/1.5 var(--body); overflow: hidden; }
+canvas { touch-action: none; }
+
+.hud { position: fixed; inset: 0; padding: max(20px, env(safe-area-inset-top)) 20px 20px; pointer-events: none; }
+.hud img { display: block; height: 56px; width: auto; }
+.hud p { margin: 8px 0 0; }
+.hud button {
+  pointer-events: auto; margin-top: 12px; height: 48px; padding: 0 24px; border: 0; border-radius: 999px;
+  background: var(--yellow); color: var(--ink); font: 700 1rem/1 var(--body); cursor: pointer;
+}

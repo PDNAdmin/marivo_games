@@ -1,0 +1,36 @@
+# Asset inventory
+
+Existing website assets, 17 Dec 2026. The website owns these files: import them from the game, do not move or edit them. "Client" means supplied for or made for MARIVO; no licence file is in the repo, so treat every licence here as unconfirmed unless stated.
+
+| Path | Type, size | Shows | Use in game | Licence |
+|---|---|---|---|---|
+| `img/board.webp` | 1400x1399, 149 KB | Full board artwork | Reference, mini-map, tile decals at small size | Client |
+| `img/card-blessing.webp` | 451x700, 16 KB | Blessing Time card **back** | Card mesh back | Client |
+| `img/card-wahala.webp` | 450x700, 18 KB | Wedding Wahala card **back** | Card mesh back | Client |
+| `img/card-knot.webp` | 900x1391, 47 KB | Knot Key card **back** | Key card back | Client |
+| `img/Winning Cards_AW.png` | 2147x3318, 233 KB | Same Knot Key back, print size | Skip, use the webp | Client |
+| `img/ring.webp` | 557x700, 49 KB | Ring in a box | Ring key face, HUD icon | Unconfirmed |
+| `img/venue-2.webp` | 495x700, 68 KB | Church with twin spires | Venue key face, HUD icon | Unconfirmed |
+| `img/officiant.webp` | 700x696, 46 KB | Signed certificate with gold confetti | Officiant key face, HUD icon | Unconfirmed |
+| `img/holybook.webp` | 700x560, 58 KB | Open book with ribbon | Holy Book key face, HUD icon | Unconfirmed |
+| `img/dice.webp` | 700x489, 36 KB | Cream dice, red pips, heart for 1 | Reference for 3D dice | Client |
+| `img/piece.webp` | 700x699, 62 KB | Dancing bride and groom on a disc | Token reference | Client |
+| `img/note.webp` | 700x369, 27 KB | ₦20,000 Marivo note | Cash FX texture | Client |
+| `img/hero-characters.webp` | 1567x609, 110 KB | Six guests in Nigerian dress | Avatar reference, lobby art | Client |
+| `img/marivo-logo.svg`, `-white.svg` | 12 KB, 5 KB | Logo | Title, loader, HUD | Client, registered trademark |
+| `img/pattern-adire.svg` | 1 KB | Adire tile | Ground and fabric texture | Client |
+| `img/pattern-confetti.svg`, `pattern-petals.svg` | 1 KB each | Tiling patterns | UI backgrounds, FX | Client |
+| `fonts/Anton-Regular.ttf` | 158 KB | Display face | Titles | SIL OFL 1.1 |
+| `fonts/Quicksand-VariableFont_wght.ttf` | 124 KB | Body face | UI text | SIL OFL 1.1 |
+| `media/marivo-how-to-play.mp4` | 13 MB, 4:02, with audio | Rules video, voiceover | None. Too big for the game bundle | Client, CapCut watermark |
+| `media/marivo.mp4` | 14 MB, 4:45, silent | Same video, no voiceover; the page does not use it | None | Client |
+| `media/how-to-play-poster.jpg` | 169 KB | Video poster | None | Client |
+| `downloads/MARIVO-Rulebook.pdf` | 592 KB | Rulebook | Transcribed in `rulebook.md` | Client |
+| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | small | Site icons | Reuse for the game | Client |
+
+## Missing
+- Blessing Time and Wedding Wahala card **fronts** (text and art).
+- A Spouse Secured picture. The site draws a plain heart in SVG.
+- All audio: no music or sound effects in the repo.
+- Any 3D models. Plan is procedural geometry first.
+- Clean art for Honeymoon spaces 34, 38, 40 and 42, which are pixelated in `board.webp`.

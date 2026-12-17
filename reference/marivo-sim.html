@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MARIVO - Phase 1 Prototype</title>
+<style>
+:root{--g:#0b6b3a;--gold:#d9a521;--terra:#b5482a;--cream:#fff7e6;--ink:#2a1d12}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1c1208;color:var(--cream);display:flex;justify-content:center;min-height:100vh}
+#app{width:100%;max-width:560px;padding:8px}
+header{display:flex;justify-content:space-between;align-items:center;color:var(--gold);padding:2px 2px 8px}
+header h1{font-size:18px;letter-spacing:3px}
+.ctl{display:flex;gap:6px;align-items:center}
+button,select{font:inherit}
+.small{background:#3a2a18;color:var(--cream);border:1px solid #6b5230;border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer}
+#board{position:relative;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:3px;aspect-ratio:1;background:var(--g);padding:4px;border-radius:12px;border:3px solid var(--gold)}
+.tile{border-radius:6px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(6px,1.9vw,10px);text-align:center;position:relative;line-height:1.1;overflow:hidden;padding-bottom:10px}
+.tile .ic{font-size:clamp(12px,4vw,20px)}
+.s0{background:#fff1c9}.s1{background:#ffd9c9}.s2{background:#e3f2d4}.s3{background:#d9e6ff}
+.corner{outline:2px solid var(--gold);font-weight:700}
+.tokens{position:absolute;bottom:1px;left:0;right:0;display:flex;justify-content:center;gap:1px;flex-wrap:wrap}
+.tok{width:clamp(11px,3.4vw,17px);height:clamp(11px,3.4vw,17px);border-radius:50%;font-size:clamp(7px,2.4vw,11px);display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 2px #0006}
+#center{grid-area:2/2/7/7;background:var(--cream);color:var(--ink);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;overflow:hidden}
+#stage{font-size:11px;font-weight:700;color:var(--terra);text-transform:uppercase;letter-spacing:1px;text-align:center}
+#who{font-weight:700;font-size:14px}
+#dice{display:flex;gap:8px}
+.die{font-size:clamp(30px,10vw,48px);line-height:1}
+#roll{background:var(--g);color:#fff;border:0;border-radius:20px;padding:6px 18px;font-weight:700;font-size:15px;cursor:pointer}
+#roll:disabled{opacity:.35;cursor:default}
+#timer{font-size:11px;height:13px;color:var(--terra)}
+#log{font-size:clamp(9px,2.6vw,12px);width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;overflow:hidden}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.6}
+#log div:last-child{opacity:1;font-weight:600}
+#log .key{color:var(--g)}#log .bad{color:var(--terra)}
+#bank{font-size:12px;color:var(--gold);text-align:center;padding:6px 0}
+#players{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc{background:#2c1f12;border:2px solid transparent;border-radius:10px;padding:6px 8px;font-size:12px}
+.pc.cur{border-color:var(--gold)}
+.pc.out{opacity:.35}
+.pc b{font-size:13px}
+.pc .cash{color:var(--gold);font-weight:700}
+.pc .keys{font-size:15px;letter-spacing:1px}
+.pc .keys i{font-style:normal;opacity:.18}
+.pc .keys i.on{opacity:1}
+#over{position:absolute;inset:0;background:#000b;border-radius:10px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;z-index:5}
+#over h2{color:var(--gold)}
+#over button{background:var(--gold);border:0;border-radius:20px;padding:8px 20px;font-weight:700;cursor:pointer}
+footer{font-size:10px;color:#9a8a70;text-align:center;padding:8px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>MARIVO</h1>
+    <div class="ctl">
+      <select id="np" class="small"><option value="2">2 players</option><option value="3">3 players</option><option value="4" selected>4 players</option></select>
+      <button id="newg" class="small">New game</button>
+      <button id="mute" class="small">Sound on</button>
+    </div>
+  </header>
+  <div id="board">
+    <div id="center">
+      <div id="stage"></div>
+      <div id="who"></div>
+      <div id="dice"><span class="die" id="d1">&#9856;</span><span class="die" id="d2">&#9856;</span></div>
+      <button id="roll">Roll dice</button>
+      <div id="timer"></div>
+      <div id="log"></div>
+    </div>
+    <div id="over"><h2 id="overt"></h2><div id="overs"></div><button id="again">Play again</button></div>
+  </div>
+  <div id="bank"></div>
+  <div id="players"></div>
+  <footer>Phase 1 prototype &middot; you vs. bots &middot; server-style rules engine, simplified (no trading, no accounts, no QR)</footer>
+</div>
+
+<script>
+// ==== ENGINE (no DOM) ====
+const N = 24, START_CASH = 710000, TURN_SECS = 25;
+const KEYS = ['Spouse','Ring','Venue','Officiant','Holy Book'];
+const KEYICON = {Spouse:'\u2764\uFE0F', Ring:'\uD83D\uDC8D', Venue:'\uD83C\uDFDB\uFE0F', Officiant:'\uD83D\uDD4A\uFE0F', 'Holy Book':'\uD83D\uDCD6'};
+const STAGES = ['Introduction & Engagement','Wedding Ceremony','Reception','Honeymoon'];
+const LAYOUT = ['start','bless','wah','exp','bless','chal','key:Venue','wah','bless','exp','wah','bless',
+                'key:Officiant','bless','wah','chal','exp','bless','key:Holy Book','wah','bless','exp','wah','chal'];
+const TILEINFO = {start:['\uD83C\uDFC1','START'], bless:['\uD83C\uDF81','Blessing'], wah:['\uD83D\uDE2C','Wahala'], exp:['\uD83D\uDCB8','Expense'], chal:['\uD83C\uDFA4','Challenge']};
+const TILES = LAYOUT.map((t,i)=>{
+  const stage = Math.floor(i/6);
+  if (t.startsWith('key:')) { const key=t.slice(4); return {k:'key', key, ic:KEYICON[key], label:key, stage}; }
+  return {k:t, ic:TILEINFO[t][0], label:TILEINFO[t][1], stage};
+});
+const BLESS_K = 0.15, FINE_K = 1.5;  // economy tuning: lower = tighter cash
+const BLESS = [
+  [50000,'Aunty sprays you at the engagement'],[80000,'Uncle pays your aso-ebi'],[120000,'Bride price comes in generous'],
+  [60000,'Cousin covers the DJ'],[90000,'Church members gift you'],[150000,'Surprise cash from the in-laws'],
+  [70000,'Gele tying side-hustle pays'],[100000,'Honeymoon sponsor appears'],[110000,'Photographer discounts your package'],
+  [85000,'Wedding guests overpay the gift table'],[95000,'Old friend sprays big at reception'],[130000,'Family land finally sells']
+].map(([amt,txt])=>({t:'cash',amt:Math.round(amt*BLESS_K/1000)*1000,txt})).concat([{t:'key',key:'Spouse'},{t:'key',key:'Ring'}]);
+const WAH = [
+  [-30000,'Generator fuel for the venue'],[-60000,'Caterer adds extra plates'],[-45000,'Tailor ruins the outfit; remake'],
+  [-80000,'Uninvited guests eat your rice'],[-50000,'Hall owner raises the price'],[-70000,'MC wants overtime pay'],
+  [-40000,'Cake collapses; buy another'],[-55000,'Decorator demands a top-up']
+].map(([amt,txt])=>({t:'cash',amt:Math.round(amt*FINE_K/1000)*1000,txt})).concat([{t:'delay',txt:'Wedding Delay: rain stops the ceremony. Skip your next turn'},{t:'delay',txt:'Wedding Delay: aso-ebi arrives late. Skip your next turn'}]);
+const EXP = [[-35000,'Aso-ebi shopping'],[-40000,'Makeup artist'],[-30000,'Transport for the family'],[-45000,'Venue decoration']].map(([a,t])=>[Math.round(a*FINE_K/1000)*1000,t]);
+
+const fmt = n => '\u20A6' + Math.abs(n).toLocaleString('en-US');
+const r6 = () => 1 + Math.floor(Math.random()*6);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function L(s,txt,cls){ s.log.push({txt,cls:cls||''}); }
+
+function newGame(n){
+  const av=['\uD83D\uDC70\uD83C\uDFFE','\uD83E\uDD35\uD83C\uDFFE','\uD83D\uDC69\uD83C\uDFFE','\uD83E\uDDD4\uD83C\uDFFE'];
+  const col=['#d9a521','#1f9d57','#d0562f','#4b6fd6'], names=['You','Tunde','Amaka','Ife'];
+  const s={players:[],turn:0,bank:{Venue:2,Officiant:2,'Holy Book':2},
+    bless:shuffle(BLESS.map(c=>({...c}))),blessD:[],wah:shuffle(WAH.map(c=>({...c}))),wahD:[],
+    sixes:0,over:false,winner:null,log:[]};
+  for(let i=0;i<n;i++) s.players.push({name:names[i],av:av[i],col:col[i],human:i===0,cash:START_CASH,pos:0,keys:[],out:false,skip:false});
+  L(s,'Game on! First to 5 Knot Keys wins.');
+  return s;
+}
+function draw(s,deck){
+  if(!s[deck].length && s[deck+'D'].length){ s[deck]=shuffle(s[deck+'D'].splice(0)); L(s,'Discard pile reshuffled.'); }
+  return s[deck].pop() || null;
+}
+function check(s){
+  const alive=s.players.filter(x=>!x.out);
+  const w=alive.find(x=>x.keys.length===5);
+  if(w){ s.over=true; s.winner=w; s.how='collected all 5 Knot Keys'; L(s,w.name+' collected all 5 Knot Keys and wins!','key'); }
+  else if(alive.length===1){ s.over=true; s.winner=alive[0]; s.how='is the last solvent player'; L(s,alive[0].name+' is the last one standing and wins!','key'); }
+}
+function eliminate(s,p){
+  p.out=true; L(s,p.name+' is bankrupt and out!','bad');
+  p.keys.forEach(k=>{ if(k==='Spouse'||k==='Ring'){ s.bless.push({t:'key',key:k}); shuffle(s.bless);} else s.bank[k]++; });
+  p.keys=[]; p.cash=0;
+}
+function pay(s,p,amt,txt){
+  p.cash+=amt;
+  L(s,p.name+': '+txt+' ('+(amt<0?'-':'+')+fmt(amt)+')', amt<0?'bad':'');
+  if(p.cash<0) eliminate(s,p);
+}
+function giveKey(s,p,key){ p.keys.push(key); L(s,p.name+' wins the '+key+' key '+KEYICON[key]+'!','key'); }
+function land(s,p){
+  const t=TILES[p.pos];
+  if(t.k==='start'){ L(s,p.name+' is on START (no cash for passing it).'); }
+  else if(t.k==='bless'){
+    const c=draw(s,'bless'); if(!c) return;
+    if(c.t==='key'){ giveKey(s,p,c.key); }   // hidden key: held, never reshuffled
+    else { pay(s,p,c.amt,c.txt); s.blessD.push(c); }
+  }
+  else if(t.k==='wah'){
+    const c=draw(s,'wah'); if(!c) return;
+    if(c.t==='delay'){ p.skip=true; L(s,p.name+': '+c.txt,'bad'); } else pay(s,p,c.amt,c.txt);
+    s.wahD.push(c);
+  }
+  else if(t.k==='exp'){ const e=EXP[Math.floor(Math.random()*EXP.length)]; pay(s,p,e[0],e[1]); }
+  else if(t.k==='chal'){
+    const votes={};
+    const alive=s.players.filter(x=>!x.out);
+    alive.forEach(()=>{ const v=alive[Math.floor(Math.random()*alive.length)]; votes[v.name]=(votes[v.name]||0)+1; });
+    const max=Math.max(...Object.values(votes)); const top=alive.filter(x=>votes[x.name]===max);
+    const w=top[Math.floor(Math.random()*top.length)];
+    pay(s,w,25000,'wins the vote on "Who dances best?"');
+  }
+  else if(t.k==='key'){
+    const k=t.key;
+    if(p.keys.includes(k)) pay(s,p,30000,'already has '+k+', gets consolation');
+    else if(s.bank[k]>0){ s.bank[k]--; giveKey(s,p,k); }
+    else pay(s,p,50000,k+' keys exhausted, alternative reward');
+  }
+  check(s);
+}
+function endTurn(s){
+  s.sixes=0; if(s.over) return;
+  for(;;){
+    s.turn=(s.turn+1)%s.players.length; const p=s.players[s.turn];
+    if(p.out) continue;
+    if(p.skip){ p.skip=false; L(s,p.name+' skips this turn (Wedding Delay).','bad'); continue; }
+    break;
+  }
+}
+// One roll for the current player. Returns {extra:true} if the same player rolls again.
+function doTurn(s,dice){
+  const p=s.players[s.turn], [a,b]=dice;
+  L(s,p.name+' rolled '+a+' + '+b+' = '+(a+b));
+  if(a===6&&b===6) s.sixes++; else s.sixes=0;
+  if(s.sixes>=3){ L(s,'Third double 6 in a row: Wedding Delay, turn passes.','bad'); endTurn(s); return {extra:false}; }
+  p.pos=(p.pos+a+b)%N;
+  land(s,p);
+  if(s.over) return {extra:false};
+  if(a===6&&b===6&&!p.out){ L(s,'Double 6! Roll again.'); return {extra:true}; }
+  endTurn(s); return {extra:false};
+}
+// ==== END ENGINE ====
+
+// ==== UI ====
+if (typeof document !== 'undefined') {
+const $=id=>document.getElementById(id);
+const DIE='\u2680\u2681\u2682\u2683\u2684\u2685';
+let S, timer=null, tLeft=0, rolling=false, muted=false, ac=null;
+
+function beep(f,d,type){ if(muted) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain(); o.type=type||'sine'; o.frequency.value=f; g.gain.value=.05;
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||.08)); }catch(e){} }
+function jingle(notes){ notes.forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110)); }
+
+function buildBoard(){
+  TILES.forEach((t,i)=>{
+    let row,col;
+    if(i<=6){row=7;col=i+1;} else if(i<=12){row=7-(i-6);col=7;} else if(i<=18){row=1;col=7-(i-12);} else {row=1+(i-18);col=1;}
+    const d=document.createElement('div'); d.className='tile s'+t.stage+((i%6===0)?' corner':''); d.id='t'+i;
+    d.style.gridRow=row; d.style.gridColumn=col;
+    d.innerHTML='<span class="ic">'+t.ic+'</span><span>'+t.label+'</span><div class="tokens"></div>';
+    $('board').appendChild(d);
+  });
+}
+function render(){
+  TILES.forEach((t,i)=>{ $('t'+i).querySelector('.tokens').innerHTML=''; });
+  S.players.forEach(p=>{ if(p.out) return;
+    const k=document.createElement('div'); k.className='tok'; k.style.background=p.col; k.textContent=p.av;
+    $('t'+p.pos).querySelector('.tokens').appendChild(k); });
+  const cur=S.players[S.turn];
+  $('stage').textContent='Stage '+(Math.floor(cur.pos/6)+1)+': '+STAGES[Math.floor(cur.pos/6)];
+  $('who').textContent=S.over?'Game over':(cur.human?'Your turn':cur.name+"'s turn");
+  $('log').innerHTML=S.log.slice(-5).map(l=>'<div class="'+l.cls+'">'+l.txt+'</div>').join('');
+  $('players').innerHTML=S.players.map((p,i)=>
+    '<div class="pc'+(i===S.turn&&!S.over?' cur':'')+(p.out?' out':'')+'"><b>'+p.av+' '+p.name+(p.out?' (out)':'')+(p.skip?' (delayed)':'')+'</b><div class="cash">'+fmt(p.cash)+'</div>'+
+    '<div class="keys">'+KEYS.map(k=>'<i class="'+(p.keys.includes(k)?'on':'')+'">'+KEYICON[k]+'</i>').join('')+'</div></div>').join('');
+  $('bank').textContent='Bank keys left: '+['Venue','Officiant','Holy Book'].map(k=>KEYICON[k]+' x'+S.bank[k]).join('   ');
+  if(S.over){ $('over').style.display='flex'; $('overt').textContent=(S.winner.human?'You win! ':S.winner.name+' wins! ')+S.winner.av; $('overs').textContent=S.winner.name+' '+S.how+'.'; }
+  else $('over').style.display='none';
+}
+function setDice(a,b){ $('d1').textContent=DIE[a-1]; $('d2').textContent=DIE[b-1]; }
+function tick(){ $('timer').textContent='Time left: '+tLeft+'s'; }
+
+function next(){
+  clearInterval(timer); render(); if(S.over){ $('roll').disabled=true; $('timer').textContent=''; return; }
+  const p=S.players[S.turn];
+  if(p.human){
+    $('roll').disabled=false; tLeft=TURN_SECS; tick();
+    timer=setInterval(()=>{ tLeft--; tick(); if(tLeft<=0){ clearInterval(timer); L(S,"Time's up: auto roll."); roll(); } },1000);
+  } else { $('roll').disabled=true; $('timer').textContent=''; setTimeout(roll,700); }
+}
+function roll(){
+  if(rolling||S.over) return; rolling=true; clearInterval(timer); $('roll').disabled=true; $('timer').textContent='';
+  let n=0;
+  const iv=setInterval(()=>{
+    setDice(r6(),r6()); beep(250+Math.random()*300,.03,'square');
+    if(++n<7) return;
+    clearInterval(iv);
+    const d=[r6(),r6()]; setDice(d[0],d[1]);
+    const before=S.log.length, res=doTurn(S,d); rolling=false;
+    const added=S.log.slice(before);
+    if(added.some(l=>l.cls==='key')) jingle([523,659,784,1047]); else if(added.some(l=>l.cls==='bad')) beep(160,.2,'sawtooth'); else beep(660,.08);
+    render(); setTimeout(next,900);
+  },70);
+}
+function start(){ clearInterval(timer); rolling=false; S=newGame(parseInt($('np').value)); setDice(1,1); next(); }
+
+buildBoard();
+$('roll').onclick=()=>{ if(S.players[S.turn].human) roll(); };
+$('newg').onclick=start; $('again').onclick=start;
+$('mute').onclick=()=>{ muted=!muted; $('mute').textContent=muted?'Sound off':'Sound on'; };
+start();
+}
+if (typeof module !== 'undefined') module.exports = {newGame,doTurn,r6};
+</script>
+</body>
+</html>
