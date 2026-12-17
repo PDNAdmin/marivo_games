@@ -1,0 +1,86 @@
+import { apply, createGame, nextBotCommand, tickTimeouts, toSnapshot, type ApplyResult, type GameState } from '@marivo/engine'
+import type { Command, GameEvent, PlayerSetup } from '@marivo/shared'
+import type { Batch, GameTransport } from './transport'
+
+const BOT_PAUSE_MS = 350
+const TICK_MS = 250
+
+/** Runs the engine in this tab, with bots. Needs no network. */
+export class LocalTransport implements GameTransport {
+  private state: GameState | null = null
+  private onBatch: (batch: Batch) => void = () => {}
+  private botTimer = 0
+  private clock = 0
+  /** False while the view is still animating. Neither bots nor the turn clock move until it catches up. */
+  private viewReady = false
+  /** The next prompt is new, so its clock starts when the player can see it. */
+  private freshDeadline = false
+
+  constructor(
+    private readonly setup: PlayerSetup[],
+    private readonly seed: number,
+  ) {}
+
+  connect(onBatch: (batch: Batch) => void): void {
+    this.onBatch = onBatch
+    this.clock = window.setInterval(this.tick, TICK_MS)
+    document.addEventListener('visibilitychange', this.onVisibility)
+    const { state, events } = createGame(this.setup, this.seed, { now: Date.now() })
+    this.publish(state, events)
+  }
+
+  send(command: Command): void {
+    if (this.state) this.take(apply(this.state, command, { now: Date.now() }))
+  }
+
+  ready(): void {
+    if (!this.state || this.viewReady) return
+    this.viewReady = true
+    if (this.freshDeadline) this.restartClock()
+    const command = nextBotCommand(toSnapshot(this.state), Math.random)
+    if (command) this.botTimer = window.setTimeout(() => this.send(command), BOT_PAUSE_MS)
+  }
+
+  disconnect(): void {
+    window.clearTimeout(this.botTimer)
+    window.clearInterval(this.clock)
+    document.removeEventListener('visibilitychange', this.onVisibility)
+    this.onBatch = () => {}
+    this.state = null
+  }
+
+  private tick = (): void => {
+    if (!this.state || !this.viewReady || document.hidden) return
+    const result = tickTimeouts(this.state, Date.now())
+    if (result.events.length > 0) this.take(result)
+  }
+
+  /** Nobody should lose a turn because they answered a phone call. */
+  private onVisibility = (): void => {
+    if (!document.hidden && this.viewReady) this.restartClock()
+  }
+
+  private restartClock(): void {
+    if (!this.state || this.state.result) return
+    this.freshDeadline = false
+    const { config, turn } = this.state
+    const seconds = turn.phase === 'awaitVote' ? config.voteSeconds : config.turnSeconds
+    this.state = { ...this.state, turn: { ...turn, deadlineTs: Date.now() + seconds * 1000 } }
+    this.onBatch({ events: [], snapshot: toSnapshot(this.state) })
+  }
+
+  private take(result: ApplyResult): void {
+    if (result.error) return console.warn(`Command refused: ${result.error}`)
+    this.publish(result.state, result.events)
+  }
+
+  private publish(state: GameState, events: GameEvent[]): void {
+    window.clearTimeout(this.botTimer)
+    this.state = state
+    this.viewReady = false
+    if (events.some((e) => e.type === 'TurnStarted' || e.type === 'ChoiceRequested' || e.type === 'VoteRequested')) {
+      this.freshDeadline = true
+    }
+    this.onBatch({ events, snapshot: toSnapshot(state) })
+  }
+}

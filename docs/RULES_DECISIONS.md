@@ -39,6 +39,7 @@ What the engine does where the rulebook or board is silent or unclear, as of M1 
 - `createGame(players, seed, { now }, overrides)` returns `{ state, events }`, so the start rolls can be animated.
 - No `AUTO_PLAY` command: `tickTimeouts` does that job, and clients cannot misuse it. No `TRADE_*` or `LIQUIDATE` yet.
 - Added a `CHOOSE` command and `awaitChoice` phase for #28.
+- The client calls `transport.ready()` when its animations have caught up. `LocalTransport` holds bots and the turn clock until then, so nobody loses time to an animation. The server (M5) needs its own allowance for this.
 - Disconnect grace and bot takeover belong to the server (M5). `isBot` on a player is all the engine needs.
 
 ## Game length (bot simulation, placeholder cards)

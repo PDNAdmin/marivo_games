@@ -71,7 +71,7 @@ Monorepo: `packages/engine` is a **pure TypeScript rules engine** (no DOM, no ne
 - Dev (server): not built yet (M5)
 - Test engine: `npm run test:engine` (all packages: `npm test`)
 - Typecheck: `npm run typecheck`
-- Build: `npm run build:game` (output in `apps/game/dist`). Never add a root script named `build`: Vercel would run it for the website.
+- Build: `npm run build:game` (output in `apps/game/dist`, try it with `npm run preview:game`). Never add a root script named `build`: Vercel would run it for the website.
 
 ## Visual direction
 Warm, celebratory Nigerian wedding: gold (#D9A521), deep green (#0B6B3A), terracotta (#B5482A), cream. Gele and aso-ebi patterns, string lights, tents and canopies, palm trees. Four stage zones with their own lighting: Introduction and Engagement at golden hour, Wedding Ceremony in bright daylight, Reception at night with bloom and party lights, Honeymoon at sunrise on a beach. Use website brand tokens where they exist.
