@@ -34,3 +34,16 @@ Existing website assets, 17 Dec 2026. The website owns these files: import them 
 - All audio: no music or sound effects in the repo.
 - Any 3D models. Plan is procedural geometry first.
 - Clean art for Honeymoon spaces 34, 38, 40 and 42, which are pixelated in `board.webp`.
+
+## Recoverable from git history
+Deleted from `img/` in commit `fe20908`, about 500-700 px each. Restore one with `git show fe20908^:img/<name>.webp > <path>`. Licence unconfirmed. None shows card text or amounts.
+
+| File | Shows | Use in game |
+|---|---|---|
+| `venue-1`, `venue-3`, `venue-4` | Mosque, modern hall, castle | Venue key variants (with `venue-2`, the church), world buildings |
+| `letter`, `bridal-list` | Framed Letter of Intent, oval Bridal List | Spaces 2 and 3 |
+| `aso-ebi`, `kola` | Folded aso-ebi cloth, bowl of kola nuts | Props, card art |
+| `wrong-date` | "Save the Date" invitation, Tolu & Bola, 2062 | Possibly Wedding Wahala card art |
+| `cards` | Five generic quote cards | None; not the MARIVO decks |
+
+Four venue pictures may mean there are four Venue key cards. That is a guess: confirm with the client.
