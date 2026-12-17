@@ -100,11 +100,11 @@ Corners are gradients blending the two neighbouring stage colours around a white
 4. #18 Put a Ring on It: does landing here grant Ring Secured? The rulebook says Ring comes only from the Blessing deck. Is ₦400K the minimum price for selling a Ring to another player, or the price to buy it here?
 5. #43: does "winning cards" mean all Knot Keys held? Do they go back to the bank and the Blessing deck?
 6. #7 Dowry: does "Skip to Reception" go to #23, and is that space (a Blessing Time) then played? Does the player miss Venue and Holy Book?
-7. The 12 spaces with no instruction: do nothing, or something to add?
+7. **Settled by the rulebook (p.4):** players follow the instruction on the space. The 12 spaces with none do nothing.
 8. #14: the printed sentence is cut off. "...invited to your wedding"?
 9. Social spaces (#14, 16, 19, 21, 28, 30, 36): is there any reward or penalty, and which get a vote? Only #28 prints a cost for refusing.
-10. Corner "PICK A CARD": take that corner's key, or draw from a Knot Key pile?
+10. **Settled by the rulebook (p.5):** landing on a corner means the Banker awards that corner's key. No draw.
 
 **Players and money**
-11. Player count: rulebook and site say 2 to 5; the proposal says 2 to 4 with a cap of 6.
+11. **Settled by the rulebook (cover, p.2):** 2 to 5 players. The proposal's 2 to 4 with a room cap of 6 is a deviation to confirm with the client.
 12. If a player cannot pay ₦10K to a collector (#27, #31), does the collector get what is left?
