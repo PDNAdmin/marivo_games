@@ -3,6 +3,8 @@
 Read this file first, every session. Keep it lean. Detail lives in `docs/ARCHITECTURE.md` and `docs/BUILD_PLAN.md`.
 The product name is **MARIVO** (never "Marivaux").
 
+**Resuming work? Read `docs/HANDOFF.md` next: current status, decisions and traps. Update it at the end of each milestone.**
+
 ## Mission and deadline
 - Build a **cinematic 3D virtual Nigerian-wedding world** wrapped around a **fully working online board game**.
 - **Client demo: Monday 21 Dec 2026.** Client: Dr. Olufemi and Ebunoluwa Kolawole (Marivo Board Game Ltd). Built by Pishon Digital Network.
@@ -67,7 +69,7 @@ Monorepo: `packages/engine` is a **pure TypeScript rules engine** (no DOM, no ne
 
 ## Commands
 - Install: `npm install` (from the repo root, Node 22.12+)
-- Dev (game): `npm run dev:game`, then http://localhost:5180 (add `-- --host` to test on a phone)
+- Dev (game): `npm run dev:game`, then http://localhost:5180 (add `-- -- --host` to test on a phone)
 - Dev (server): not built yet (M5)
 - Test engine: `npm run test:engine` (all packages: `npm test`)
 - Typecheck: `npm run typecheck`
