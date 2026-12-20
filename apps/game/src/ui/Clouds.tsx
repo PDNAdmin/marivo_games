@@ -13,9 +13,12 @@ export function Clouds() {
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const frame = () => new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 200) })
 
+let trip = 0
+
 /** Covers the screen, makes the change behind the clouds, and opens again once it is drawn. */
 export async function throughClouds(change: () => void): Promise<void> {
-  if (useGame.getState().clouds !== 'off') return
+  if (useGame.getState().clouds === 'in') return
+  const mine = ++trip
   useGame.setState({ clouds: 'in' })
   await pause(620)
   change()
@@ -23,5 +26,6 @@ export async function throughClouds(change: () => void): Promise<void> {
   for (let i = 0; i < 4; i++) await frame()
   useGame.setState({ clouds: 'out' })
   await pause(750)
-  useGame.setState({ clouds: 'off' })
+  // A tap while the clouds were opening has already closed them again
+  if (mine === trip) useGame.setState({ clouds: 'off' })
 }

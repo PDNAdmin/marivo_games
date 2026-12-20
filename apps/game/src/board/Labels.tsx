@@ -3,7 +3,6 @@ import { BOARD } from '@marivo/engine'
 import type { Tile } from '@marivo/shared'
 import { Suspense } from 'react'
 import antonUrl from '../assets/anton-3d.ttf'
-import boldUrl from '../assets/quicksand-bold.ttf'
 import { NEW_BOARD } from '../app/flags'
 import { useGame } from '../store/game'
 import { INNER, POSES } from './layout'
@@ -49,19 +48,25 @@ function Corner({ tile }: { tile: Tile }) {
   )
 }
 
+/** As big as the longest word allows, in at most three lines. */
+function nameSize(label: string): number {
+  const word = Math.max(...label.split(' ').map((w) => w.length))
+  return Math.min(0.2, 1.72 / word, label.length > 26 ? 0.135 : label.length > 14 ? 0.16 : 1)
+}
+
 function Space({ tile }: { tile: Tile }) {
   const card = tile.type === 'blessing' || tile.type === 'wahala'
   const flat = { 'rotation-x': -Math.PI / 2, maxWidth: 0.86, textAlign: 'center' } as const
   if (card) {
     return (
-      <Text {...flat} font={antonUrl} fontSize={0.22} lineHeight={1.1} color={colorOfTile(tile)} position-z={-0.17}>{tile.label.toUpperCase()}</Text>
+      <Text {...flat} font={antonUrl} fontSize={0.25} lineHeight={1.1} color={colorOfTile(tile)} position-z={-0.17}>{tile.label.toUpperCase()}</Text>
     )
   }
   return (
     <>
-      <Text {...flat} font={boldUrl} fontSize={0.13} lineHeight={1.08} color={INK} outlineWidth={0.003} outlineColor={INK} position-z={-0.24}>{tile.label}</Text>
+      <Text {...flat} font={antonUrl} fontSize={nameSize(tile.label)} lineHeight={1.12} color={INK} position-z={-0.29}>{tile.label}</Text>
       {tile.instruction && (
-        <Text {...flat} font={antonUrl} fontSize={tile.instruction.length > 34 ? 0.082 : 0.1} lineHeight={1.15} color="#ffffff" position-z={0.62}>{tile.instruction}</Text>
+        <Text {...flat} font={antonUrl} fontSize={tile.instruction.length > 34 ? 0.088 : tile.instruction.length > 14 ? 0.11 : 0.15} lineHeight={1.15} color="#ffffff" position-z={0.62}>{tile.instruction}</Text>
       )}
     </>
   )

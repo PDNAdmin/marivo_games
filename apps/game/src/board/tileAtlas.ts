@@ -17,6 +17,8 @@ const CORNER_COLORS = [['#F67A37', '#66C74D'], ['#F033A2', '#3FC2F3'], ['#3FC2F3
 // One texture holds every space: 10 x 4 spaces, then a row with the 4 corners.
 const W = 320
 const H = 512
+/** One picture in the sheet. */
+const ART = 384
 const ATLAS_W = 3200
 const ATLAS_H = 2560
 
@@ -41,10 +43,18 @@ function drawSpace(c: CanvasRenderingContext2D, tile: Tile, art: CanvasImageSour
   c.beginPath()
   for (const [px, py] of [[0, 0], [W, 0], [W, 118], [W / 2, 44], [0, 118]] as const) c.lineTo(x + px, y + py)
   c.fill()
+  // A gold line under the coloured top, and around the space
+  c.strokeStyle = '#d9a032'
+  c.lineWidth = 7
+  c.beginPath()
+  for (const [px, py] of [[0, 122], [W / 2, 48], [W, 122]] as const) c.lineTo(x + px, y + py)
+  c.stroke()
+  c.lineWidth = 6
+  c.strokeRect(x + 5, y + 5, W - 10, H - 10)
   if (tile.type === 'blessing' || tile.type === 'wahala') return drawCard(c, x + W / 2, y + 385)
-  const size = tile.instruction ? 224 : 256
-  c.drawImage(art, (tile.index % 8) * 256, Math.floor(tile.index / 8) * 256, 256, 256, x + (W - size) / 2, y + (tile.instruction ? 205 : 222), size, size)
-  if (tile.instruction) c.fillRect(x + 14, y + H - 78, W - 28, 60)
+  const size = tile.instruction ? 212 : 256
+  c.drawImage(art, (tile.index % 8) * ART, Math.floor(tile.index / 8) * ART, ART, ART, x + (W - size) / 2, y + (tile.instruction ? 218 : 244), size, size)
+  if (tile.instruction) c.fillRect(x + 10, y + H - 80, W - 20, 66)
 }
 
 /** The printed icon: a card, and the hand that picks it. */
