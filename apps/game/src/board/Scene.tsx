@@ -1,7 +1,7 @@
 import { Environment, useTexture } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, lazy, useEffect, useRef } from 'react'
-import { EquirectangularReflectionMapping, SRGBColorSpace } from 'three'
+import { DefaultLoadingManager, EquirectangularReflectionMapping, SRGBColorSpace } from 'three'
 import backdropUrl from '../assets/backdrop.webp'
 import roomUrl from '../assets/room.hdr'
 import { NEW_BOARD, WORLD } from '../app/flags'
@@ -35,11 +35,25 @@ function Couple() {
   return [0, 1].map((i) => <group key={i} position={[i ? 0.56 : -0.56, 0.98, 0]} scale={1.18}><Piece index={i} /></group>)
 }
 
+function PlanetReady() {
+  useEffect(() => {
+    useGame.setState({ planet: true })
+    preloadFigurines()
+  }, [])
+  return null
+}
+
+/** Files before the title can show: the board, the town, the couple, the guests, textures. Only used for the loading bar. */
+const EXPECTED = 24
+DefaultLoadingManager.onProgress = (_, done) => {
+  if (!useGame.getState().ready) useGame.setState({ loaded: Math.max(useGame.getState().loaded, Math.min(0.96, done / EXPECTED)) })
+}
+
 /** Tells the opening screens that everything on the board is loaded. */
 function Ready() {
   useEffect(() => {
     useGame.setState({ ready: true })
-    preloadFigurines()
+    if (!WORLD) preloadFigurines()
   }, [])
   return null
 }
@@ -71,10 +85,11 @@ export function Scene() {
   const players = useGame((s) => s.view?.players)
   const tier = useQuality((s) => s.tier)
   const space = useGame((s) => inSpace(s.screen))
+  const ready = useGame((s) => s.ready)
   // The gallery covers the table and has its own small stage.
   const still = useGame((s) => s.screen === 'pick' && !s.clouds)
   return (
-    <Canvas className="scene" frameloop={still ? 'never' : 'always'} shadows="percentage" dpr={[1, MAX_DPR[tier]]} onCreated={({ gl }) => {
+    <Canvas className={ready ? 'scene' : 'scene scene--waiting'} frameloop={still ? 'never' : 'always'} shadows="percentage" dpr={[1, MAX_DPR[tier]]} onCreated={({ gl }) => {
       gl.toneMappingExposure = 1.1
       // The phone took the graphics memory back: carry on with the flat version.
       gl.domElement.addEventListener('webglcontextlost', () => useGame.setState({ flat: true }))
@@ -100,7 +115,8 @@ export function Scene() {
         </group>
         <Ready />
       </Suspense>
-      {WORLD && <Suspense fallback={null}><group visible={space}><Planet /></group></Suspense>}
+      {/* The planet waits, so that the title gets the whole connection */}
+      {WORLD && ready && <Suspense fallback={null}><group visible={space}><Planet /><PlanetReady /></group></Suspense>}
       <Suspense fallback={null}>{tier >= 2 && <Effects />}</Suspense>
     </Canvas>
   )

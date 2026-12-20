@@ -1,6 +1,6 @@
-/* Brand tokens copied from css/styles.css. Fonts are imported from the website, not duplicated. */
-@font-face { font-family: 'Anton'; src: url('../../../fonts/Anton-Regular.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'Quicksand'; src: url('../../../fonts/Quicksand-VariableFont_wght.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+/* Brand tokens copied from css/styles.css. The fonts are small copies of the website's: see tools/fonts.py. */
+@font-face { font-family: 'Anton'; src: url('./assets/anton.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Quicksand'; src: url('./assets/quicksand.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 
 :root {
   --paper: #f7f7f6; --ink: #000012;
@@ -18,7 +18,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.1; margin: 0; text-wrap: balance; }
 p { margin: 0; }
 
-.scene { position: fixed !important; inset: 0; touch-action: none; }
+.scene { position: fixed !important; inset: 0; touch-action: none; transition: opacity .9s; }
+body:has(.poster) .scene--waiting { opacity: 0; }
+#root { position: relative; }
 
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -190,9 +192,12 @@ p { margin: 0; }
 
 /* ---------- tap to begin ---------- */
 .begin { position: fixed; inset: 0; width: 100%; border: 0; color: var(--paper); background: linear-gradient(rgb(29 16 51 / .75), transparent 45%, transparent 60%, rgb(29 16 51 / .85)); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(4vh + env(safe-area-inset-top)) 24px calc(7vh + env(safe-area-inset-bottom)); }
-.begin img { width: min(76vw, 440px); height: auto; animation: slam .7s .1s cubic-bezier(.2, 1.4, .4, 1) both; }
-.begin span { padding: 18px 38px; border-radius: 999px; background: var(--yellow); color: var(--ink); font: 400 1.5rem/1 var(--display); animation: breathe 1.8s infinite ease-in-out; }
-.begin:disabled span { background: rgb(29 16 51 / .82); color: var(--paper); font: 700 1rem/1.2 var(--body); animation: none; }
+.begin img { width: min(76vw, 440px); height: auto; }
+.begin button { border: 0; padding: 18px 38px; border-radius: 999px; background: var(--yellow); color: var(--ink); font: 400 1.5rem/1 var(--display); animation: breathe 1.8s infinite ease-in-out; }
+.loading { display: grid; justify-items: center; gap: 12px; font-weight: 700; }
+.loading i { display: block; width: min(60vw, 240px); height: 8px; border-radius: 9px; overflow: hidden; background: rgb(255 255 255 / .25); }
+.loading b { display: block; height: 100%; border-radius: 9px; background: var(--yellow); transition: width .5s; }
+.reel .loading .pillow { position: static; }
 @keyframes breathe { 50% { transform: scale(1.06); } }
 @keyframes slam { from { opacity: 0; transform: scale(1.7); } }
 
@@ -368,6 +373,6 @@ p { margin: 0; }
   .welcome { top: 18vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .roll, .begin span, .chip--hint, .stand--0 .figurine, .moment__box b, .clouds i { animation: none; }
+  .roll, .begin button, .chip--hint, .stand--0 .figurine, .moment__box b, .clouds i { animation: none; }
   .clouds::before { animation-duration: .3s; }
 }

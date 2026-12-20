@@ -6,6 +6,7 @@ import { useGame } from '../store/game'
 import { markSeen } from '../store/save'
 import { SpaceArt } from './Art'
 import { throughClouds } from './Clouds'
+import { Loading } from './Loading'
 
 let leaving = false
 function leave(): void {
@@ -24,6 +25,12 @@ export function ReelScreen() {
   const beat = useGame((s) => s.beat)
   const [canSkip, setCanSkip] = useState(false)
   const now = reel.beats[beat]!
+  const ready = useGame((s) => s.planet)
+  /** The story is over, but the planet has not arrived. */
+  const [over, setOver] = useState(false)
+  useEffect(() => {
+    if (over && ready) leave()
+  }, [over, ready])
 
   useEffect(() => {
     const id = setTimeout(() => setCanSkip(true), 1500)
@@ -31,7 +38,7 @@ export function ReelScreen() {
   }, [])
   useEffect(() => {
     if (beat > 0) play(now.art.length ? 'card' : 'whoosh')
-    const id = setTimeout(() => (beat + 1 < reel.beats.length ? useGame.setState({ beat: beat + 1 }) : leave()), now.ms)
+    const id = setTimeout(() => (beat + 1 < reel.beats.length ? useGame.setState({ beat: beat + 1 }) : setOver(true)), now.ms)
     return () => clearTimeout(id)
   }, [beat, now])
 
@@ -43,7 +50,8 @@ export function ReelScreen() {
       </div>
       <p key={beat} className="reel__caption" role="status">{now.caption}</p>
       <div className="reel__dots" aria-hidden="true">{reel.beats.map((_, i) => <i key={i} className={i <= beat ? 'on' : ''} />)}</div>
-      {canSkip && <button type="button" className="pillow" onClick={leave}>Skip</button>}
+      {over && <Loading />}
+      {canSkip && !over && <button type="button" className="pillow" onClick={() => setOver(true)}>Skip</button>}
     </main>
   )
 }

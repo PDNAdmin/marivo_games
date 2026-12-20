@@ -37,7 +37,7 @@ export class SceneBoundary extends Component<{ children: ReactNode }, { failed: 
 
   override componentDidCatch(error: unknown) {
     console.warn('3D stopped, so the flat board is used.', error)
-    useGame.setState({ flat: true, ready: true })
+    useGame.setState({ flat: true, ready: true, planet: true })
   }
 
   override render() {

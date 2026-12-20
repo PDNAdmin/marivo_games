@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { useGame } from '../store/game'
 import { BeginScreen } from '../ui/BeginScreen'
 import { Clouds } from '../ui/Clouds'
@@ -17,6 +17,15 @@ const SCREENS = { intro: IntroScreen, home: HomeScreen, begin: BeginScreen, reel
 
 export function App() {
   const flat = useGame((s) => s.flat)
+  const ready = useGame((s) => s.ready)
+  useEffect(() => {
+    const poster = document.getElementById('poster')
+    poster?.querySelector('.logo')?.remove()
+    if (!ready || !poster) return
+    poster.style.opacity = '0'
+    const id = setTimeout(() => poster.remove(), 1100)
+    return () => clearTimeout(id)
+  }, [ready])
   const Screen = SCREENS[useGame((s) => s.screen)]
   return (
     <ErrorBoundary>

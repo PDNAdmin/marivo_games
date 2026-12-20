@@ -57,13 +57,17 @@ interface GameView {
   clouds: 'off' | 'in' | 'out'
   /** The board and everything on it has loaded. */
   ready: boolean
+  /** The planet has arrived too. It loads after the title. */
+  planet: boolean
+  /** How much of the 3D has arrived, 0 to 1. */
+  loaded: number
   /** The big greeting over the planet, after the show-reel. */
   welcome: boolean
   /** 3D is not available, so flat pictures are used. */
   flat: boolean
 }
 
-export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'beat' | 'district' | 'clouds' | 'ready' | 'flat' | 'welcome'> = {
+export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'beat' | 'district' | 'clouds' | 'ready' | 'loaded' | 'planet' | 'flat' | 'welcome'> = {
   screen: WORLD ? 'world' : 'home',
   view: null,
   busy: false,
@@ -76,7 +80,7 @@ export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'beat' | 'district' |
   cashFlash: {},
 }
 
-export const useGame = create<GameView>(() => ({ ...IDLE, screen: WORLD ? 'begin' : 'intro', speed: 1, wholeBoard: false, beat: 0, district: null, clouds: 'off', ready: NO_3D, flat: NO_3D, welcome: false }))
+export const useGame = create<GameView>(() => ({ ...IDLE, screen: WORLD ? 'begin' : 'intro', speed: 1, wholeBoard: false, beat: 0, district: null, clouds: 'off', ready: NO_3D, loaded: 0, planet: NO_3D, flat: NO_3D, welcome: false }))
 
 export function patchPlayer(id: PlayerId, change: (p: PlayerState) => Partial<PlayerState>): void {
   useGame.setState(({ view }) =>

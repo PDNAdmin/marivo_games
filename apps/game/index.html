@@ -6,8 +6,24 @@
     <meta name="theme-color" content="#352665" />
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
     <title>MARIVO | Play</title>
+    <style>
+      /* The first picture is in the page itself, so it shows before any of the game has loaded. */
+      body { margin: 0; background: #352665; }
+      .poster { position: fixed; inset: 0; transition: opacity 1s; }
+      .poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(29 16 51 / .75), transparent 45%, transparent 60%, rgb(29 16 51 / .85)); }
+      .poster .logo { position: absolute; z-index: 1; top: calc(4vh + env(safe-area-inset-top)); left: 50%; translate: -50% 0; width: min(76vw, 440px); height: auto; }
+    </style>
   </head>
   <body>
+    <div class="poster" id="poster" hidden>
+      <picture>
+        <source media="(orientation: portrait)" srcset="/src/assets/poster-tall.webp" />
+        <img src="/src/assets/poster-wide.webp" alt="" fetchpriority="high" />
+      </picture>
+      <img class="logo" src="../../img/marivo-logo-white.svg" alt="" width="330" height="130" />
+    </div>
+    <script>if (/[?&]world=1/.test(location.search)) document.getElementById('poster').hidden = false</script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

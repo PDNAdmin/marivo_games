@@ -5,27 +5,27 @@ import { useGame } from '../store/game'
 import { DEMO } from '../app/flags'
 import { seen } from '../store/save'
 import { throughClouds } from './Clouds'
+import { Loading } from './Loading'
 
-/** The first tap also unlocks sound. */
+/**
+ * Ready to tap at once: the story plays over the title picture while the 3D arrives behind it.
+ * The first tap also unlocks sound.
+ */
 export function BeginScreen() {
-  const ready = useGame((s) => s.ready)
-  // A very slow phone or network still gets a game: the flat board.
-  const [slow, setSlow] = useState(false)
+  const ready = useGame((s) => s.planet)
+  const [waiting, setWaiting] = useState(false)
   useEffect(() => {
-    if (ready) return
-    const timer = setTimeout(() => setSlow(true), 25_000)
-    return () => clearTimeout(timer)
-  }, [ready])
+    if (waiting && ready) void throughClouds(() => useGame.setState({ screen: 'world' }))
+  }, [waiting, ready])
   const begin = () => {
-    if (!ready) useGame.setState({ flat: true, ready: true })
     play('whoosh')
-    if (seen('reel') && !DEMO) void throughClouds(() => useGame.setState({ screen: 'world' }))
-    else useGame.setState({ screen: 'reel', beat: 0 })
+    if (!seen('reel') || DEMO) useGame.setState({ screen: 'reel', beat: 0 })
+    else setWaiting(true)
   }
   return (
-    <button type="button" className="begin" onClick={begin} disabled={!ready && !slow}>
+    <main className="begin">
       <img src={logoUrl} alt="MARIVO" width="330" height="130" />
-      <span>{ready ? 'Tap to begin' : slow ? 'Slow connection? Tap for the light board' : 'Setting the table…'}</span>
-    </button>
+      {waiting ? <Loading /> : <button type="button" onClick={begin} autoFocus>Tap to begin</button>}
+    </main>
   )
 }
