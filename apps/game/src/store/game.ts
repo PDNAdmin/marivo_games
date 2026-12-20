@@ -42,6 +42,10 @@ interface GameView {
   message: string
   detail: string
   dice: DiceThrow | null
+  /** The numbers just thrown, shown big once the dice stop. */
+  rolled: { a: number; b: number; id: number } | null
+  /** Steps walked so far in this move, shown as the piece counts them out. */
+  count: { n: number; of: number } | null
   motion: Motion | null
   reveal: Reveal | null
   moment: Moment | null
@@ -78,6 +82,8 @@ export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'beat' | 'district' |
   reveal: null,
   moment: null,
   cashFlash: {},
+  rolled: null,
+  count: null,
 }
 
 export const useGame = create<GameView>(() => ({ ...IDLE, screen: WORLD ? 'begin' : 'intro', speed: 1, wholeBoard: false, beat: 0, district: null, clouds: 'off', ready: NO_3D, loaded: 0, planet: NO_3D, flat: NO_3D, welcome: false }))

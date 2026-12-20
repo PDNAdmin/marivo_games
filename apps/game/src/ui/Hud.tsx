@@ -9,6 +9,7 @@ import { Figurine } from './Art'
 import { DemoPanel } from './DemoPanel'
 import { EndScreen } from './EndScreen'
 import { KeyArt } from './KeyArt'
+import { Guide } from './HowToScreen'
 import { MomentCard } from './MomentCard'
 import { colorOf, KEY_NAMES } from './names'
 import { ChoicePrompt, RevealCard, VotePrompt } from './Prompts'
@@ -17,6 +18,7 @@ import { SoundButton } from './SoundButton'
 export function Hud() {
   const { view, busy, message, detail, wholeBoard } = useGame()
   const [menu, setMenu] = useState(false)
+  const [guide, setGuide] = useState(false)
   const [firstRoll, setFirstRoll] = useState(() => !seen('roll'))
   const myRoll = !busy && view?.turn.phase === 'awaitRoll' && view.turn.playerId === ME
 
@@ -68,12 +70,15 @@ export function Hud() {
         </ul>
       </div>
 
+      <Rolled />
+      <Count />
       <MomentCard />
       <RevealCard />
       <ChoicePrompt />
       <VotePrompt />
       {view.result && !busy && <EndScreen />}
       {DEMO && <DemoPanel />}
+      {guide && <div className="veil veil--guide"><Guide onDone={() => setGuide(false)} last="Back to the game" /></div>}
       {menu && (
         <div className="veil">
           <section className="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">
@@ -81,6 +86,7 @@ export function Hud() {
             <p>If you quit, this match is saved and you can continue it.</p>
             <div className="row">
               <button type="button" className="btn" autoFocus onClick={() => setMenu(false)}>Keep playing</button>
+              <button type="button" className="btn btn--plain" onClick={() => { setMenu(false); setGuide(true) }}>How to play</button>
               <button type="button" className="btn btn--plain" onClick={() => { setMenu(false); restartMatch() }}>Restart match</button>
               <button type="button" className="btn btn--plain" onClick={goHome}>Quit</button>
             </div>
@@ -113,6 +119,31 @@ function PlayerCard({ p, current }: { p: PlayerState; current: boolean }) {
       </span>
     </li>
   )
+}
+
+/** What the dice show, once they stop: each die, then the total. */
+function Rolled() {
+  const rolled = useGame((s) => s.rolled)
+  if (!rolled) return null
+  const six = rolled.a === 6 && rolled.b === 6
+  return (
+    <div key={rolled.id} className={`rolled${six ? ' rolled--six' : ''}`} role="status">
+      <Die n={rolled.a} /><b>+</b><Die n={rolled.b} /><b>=</b><strong>{rolled.a + rolled.b}</strong>
+      {six && <em>Double 6! Roll again</em>}
+    </div>
+  )
+}
+
+const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }
+const Die = ({ n }: { n: number }) => (
+  <span className="die" aria-label={String(n)}>{Array.from({ length: 9 }, (_, i) => <i key={i} className={PIPS[n]!.includes(i) ? 'on' : ''} />)}</span>
+)
+
+/** The steps, counted out loud on screen as the piece walks. */
+function Count() {
+  const count = useGame((s) => s.count)
+  if (!count) return null
+  return <p className="count-up" aria-live="polite"><b key={count.n}>{count.n}</b><span>of {count.of}</span></p>
 }
 
 export function Countdown({ deadline }: { deadline: number }) {

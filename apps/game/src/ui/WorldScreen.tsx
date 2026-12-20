@@ -7,6 +7,7 @@ import { resumeMatch } from '../store/session'
 import { DISTRICTS, districtAt, planet, turnTo } from '../world/globe'
 import { throughClouds } from './Clouds'
 import { SoundButton } from './SoundButton'
+import { Guide } from './HowToScreen'
 
 /** Falls through the clouds, onto the table. */
 function dive(then: () => void): void {
@@ -24,6 +25,7 @@ export function WorldScreen() {
   const flat = useGame((s) => s.flat)
   const [canResume] = useState(() => loadMatch() !== null)
   const [hint, setHint] = useState(() => !seen('howto'))
+  const [guide, setGuide] = useState(false)
   const chips = useRef<HTMLDivElement>(null)
   const fingers = useRef(new Map<number, { x: number; y: number }>())
   const moved = useRef(0)
@@ -86,7 +88,10 @@ export function WorldScreen() {
     if (moved.current > 10 || e.type === 'pointercancel') return
     const id = districtAt(e.clientX, e.clientY)
     if (id) pick(DISTRICTS.findIndex((d) => d.id === id))
-    else useGame.setState({ district: null })
+    else {
+      planet.tap = { x: e.clientX, y: e.clientY }
+      useGame.setState({ district: null })
+    }
   }
 
   const chosen = district === null ? null : DISTRICTS[district]!
@@ -98,17 +103,20 @@ export function WorldScreen() {
         className="world__touch" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onWheel={(e) => { planet.zoom = clampZoom(planet.zoom * Math.exp(-e.deltaY * 0.001)); planet.touched = performance.now() }}
       />
+      {guide && <div className="veil veil--guide"><Guide onDone={() => setGuide(false)} last="Got it" /></div>}
+      {!welcome && <Labels district={district} onPick={pick} />}
       <div className="corner"><SoundButton /></div>
       {welcome && <h1 className="welcome"><span>Welcome to</span> Marivo World</h1>}
       <div className="world__bottom">
         <section className="place" aria-live="polite" key={district ?? -1}>
           <div>
             <h2>{chosen?.name ?? 'Marivo World'}</h2>
-            <p>{chosen?.line ?? 'Spin the planet. One place is open today.'}</p>
+            <p>{chosen?.line ?? 'Spin the planet. Tap the sea, the land or the sky.'}</p>
           </div>
           {!chosen || chosen.live ? (
             <>
               <button type="button" className="btn btn--lg" onClick={start}>Play Board Game</button>
+              <button type="button" className="btn btn--quiet" onClick={() => { play('tap'); setGuide(true) }}>How to play</button>
               {canResume && <button type="button" className="btn btn--quiet" onClick={() => dive(resumeMatch)}>Continue your match</button>}
             </>
           ) : <b className="badge">Coming soon</b>}
@@ -122,6 +130,51 @@ export function WorldScreen() {
         </div>
       </div>
     </main>
+  )
+}
+
+/** A name tag over each place, following it as the planet turns. Hidden when the place is round the back. */
+function Labels({ district, onPick }: { district: number | null; onPick: (i: number) => void }) {
+  const tags = useRef<(HTMLButtonElement | null)[]>([])
+  const chosen = useRef(district)
+  chosen.current = district
+  useEffect(() => {
+    let id = 0
+    const tick = () => {
+      // Open place first, then the chosen one, then the rest. A tag that would cover one already placed is lifted, or left out.
+      const order = DISTRICTS.map((_, i) => i).sort((a, b) => Number(!!DISTRICTS[b]!.live) - Number(!!DISTRICTS[a]!.live) || Number(b === chosen.current) - Number(a === chosen.current))
+      const placed: { l: number; r: number; t: number; b: number }[] = []
+      for (const i of order) {
+        const tag = tags.current[i]
+        const at = planet.spots.get(DISTRICTS[i]!.id)
+        if (!tag) continue
+        let shown = false
+        if (at) {
+          const w = (tag.firstElementChild as HTMLElement).offsetWidth
+          for (let lift = 0; lift <= 2 && !shown; lift++) {
+            const box = { l: at.x - w / 2 - 3, r: at.x + w / 2 + 3, b: at.y - 22 - lift * 26, t: at.y - 50 - lift * 26 }
+            if (placed.some((p) => box.l < p.r && box.r > p.l && box.t < p.b && box.b > p.t)) continue
+            placed.push(box)
+            tag.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y - lift * 26)}px)`
+            tag.style.setProperty('--stem', `${lift * 26}px`)
+            shown = true
+          }
+        }
+        tag.classList.toggle('tag--hidden', !shown)
+      }
+      id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [])
+  return (
+    <div className="tags" aria-hidden="true">
+      {DISTRICTS.map((d, i) => (
+        <button key={d.id} type="button" tabIndex={-1} ref={(b) => void (tags.current[i] = b)} className={`tag${d.live ? ' tag--live' : ''}${district === i ? ' tag--on' : ''}`} onClick={() => onPick(i)}>
+          <span>{d.live ? 'Play here: ' : <Lock />}{d.name}</span>
+        </button>
+      ))}
+    </div>
   )
 }
 

@@ -35,10 +35,21 @@ export function PickScreen() {
       <div
         className={live && !flat ? 'show show--live' : 'show'} role="radiogroup" aria-label="Pieces"
         onPointerDown={(e) => { from.current = e.clientX; swiped.current = false }}
+        onPointerMove={(e) => {
+          // Change as soon as the finger has moved far enough, not when it lifts
+          if (from.current === null || swiped.current) return
+          const d = e.clientX - from.current
+          if (Math.abs(d) > 32) { swiped.current = true; choose(piece + (d < 0 ? 1 : -1)) }
+        }}
         onPointerUp={(e) => {
-          const d = e.clientX - (from.current ?? e.clientX)
+          const start = from.current
           from.current = null
-          if (Math.abs(d) > 40) { swiped.current = true; choose(piece + (d < 0 ? 1 : -1)) }
+          if (swiped.current || start === null) return
+          // A tap on either side of the stage brings the next piece that way
+          const box = e.currentTarget.getBoundingClientRect()
+          const x = (e.clientX - box.left) / box.width
+          if (x < 0.3) choose(piece - 1)
+          else if (x > 0.7) choose(piece + 1)
         }}
       >
         {PIECES.map((p, i) => {
@@ -46,12 +57,14 @@ export function PickScreen() {
           return (
             <button
               key={p.name} type="button" role="radio" aria-checked={i === piece} aria-label={p.name} className={`stand stand--${at}`}
-              style={{ '--c': p.color } as React.CSSProperties} onClick={() => { if (!swiped.current && i !== piece) choose(i) }}
+              style={{ '--c': p.color } as React.CSSProperties} tabIndex={-1}
             >
               <Figurine index={i} />
             </button>
           )
         })}
+        <button type="button" className="arrow arrow--left" aria-label="Previous piece" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={() => choose(piece - 1)}><Chevron /></button>
+        <button type="button" className="arrow arrow--right" aria-label="Next piece" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={() => choose(piece + 1)}><Chevron /></button>
         {!flat && <Instead of={null}><Suspense fallback={null}><Turntable piece={piece} place={place} onLive={onLive} /></Suspense></Instead>}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); play('key'); restartMatch() }}>
@@ -81,3 +94,7 @@ export function PickScreen() {
     </main>
   )
 }
+
+const Chevron = () => (
+  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+)

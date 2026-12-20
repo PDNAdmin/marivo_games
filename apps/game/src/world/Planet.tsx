@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import {
-  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, Matrix4, Quaternion, SRGBColorSpace, ShaderMaterial, Vector3,
+  AdditiveBlending, BackSide, Raycaster, Vector2, BufferAttribute, BufferGeometry, CanvasTexture, Color, Matrix4, Quaternion, SRGBColorSpace, ShaderMaterial, Vector3,
   type Group, type Mesh, type MeshBasicMaterial,
 } from 'three'
 import balloonUrl from '../assets/models/balloon.glb'
@@ -17,6 +17,8 @@ import { Parts } from '../board/Parts'
 import { join, useToy } from '../board/toy'
 import { useGame } from '../store/game'
 import { DISTRICTS, planet } from './globe'
+import { Birds, GlobeWonders, wonders } from './Wonders'
+import { play } from '../audio/sound'
 
 const R = 10
 const LANDMARK = 2.6
@@ -64,8 +66,11 @@ function spot(lon: number, lat: number, r: number): { position: Vector3; quatern
   const up = new Vector3(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b))
   return { position: up.clone().multiplyScalar(r), quaternion: new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), up) }
 }
-const BOATS = [spot(-34, -8, R + 0.02), spot(46, -18, R + 0.02)]
+const BOATS = [spot(-34, -8, R + 0.02), spot(46, -18, R + 0.02), spot(-60, 22, R + 0.02), spot(150, -30, R + 0.02)]
 const p = new Vector3()
+const ray = new Raycaster()
+const local = new Matrix4()
+const ndc = new Vector2()
 
 export function Planet() {
   const scene = useToy(planetUrl)
@@ -97,9 +102,12 @@ export function Planet() {
       }))),
       balloon: join([{ scene: balloonScene }]),
       stars: stars(), boat: boat(), lock: padlock(),
+      // What a tap can hit, in the globe's own space
+      surface: (() => { const out: Mesh[] = []; scene.traverse((o) => { if ((o as Mesh).isMesh && /^(ocean|land)$/.test(o.name)) out.push(o as Mesh) }); return out })(),
     }
   }, [scene])
 
+  const hop = useRef({ balloon: 0, boats: [0, 0, 0, 0] })
   const globe = useRef<Group>(null)
   const sky = useRef<Group>(null)
   const balloon = useRef<Group>(null)
@@ -135,7 +143,45 @@ export function Planet() {
     pulse.current!.scale.setScalar(s)
     ;(pulse.current!.material as MeshBasicMaterial).opacity = 0.75 - 0.35 * Math.sin(t * 3)
     balloon.current!.position.set(Math.sin(t * 0.06 + 0.9) * 12.4, 6.6 + Math.sin(t * 0.5) * 0.3, Math.cos(t * 0.06 + 0.9) * 12.4)
-    boats.current.forEach((b, i) => void (b!.rotation.z = Math.sin(t * 1.2 + i * 2) * 0.12))
+    boats.current.forEach((b, i) => {
+      const spin = Math.max(0, hop.current.boats[i]! - t)
+      b!.rotation.z = Math.sin(t * 1.2 + i * 2) * 0.12
+      b!.rotation.y = spin * 5
+    })
+    const lift = Math.max(0, hop.current.balloon - t)
+    balloon.current!.position.y += Math.sin(lift * 3) * lift * 1.2
+    balloon.current!.rotation.y = lift * 4
+
+    // A tap that was not on a place: what did it touch?
+    if (planet.tap && screen === 'world') {
+      ndc.set((planet.tap.x / size.width) * 2 - 1, -(planet.tap.y / size.height) * 2 + 1)
+      planet.tap = null
+      ray.setFromCamera(ndc, camera)
+      const props = ray.intersectObjects([balloon.current!, ...boats.current.filter((b): b is Mesh => !!b)], true)[0]
+      if (props) {
+        const i = boats.current.findIndex((b) => b && (props.object === b || b.children.includes(props.object)))
+        if (i >= 0) { hop.current.boats[i] = t + 1.2; planet.hit = 'boat' } else { hop.current.balloon = t + 1.6; planet.hit = 'balloon' }
+        play('whoosh')
+      } else {
+        g.updateMatrixWorld()
+        local.copy(g.matrixWorld).invert()
+        ray.ray.applyMatrix4(local)
+        const hit = ray.intersectObjects(built.surface, false)[0]
+        if (!hit) {
+          // Sky: a flock crosses where you tapped
+          ray.setFromCamera(ndc, camera)
+          wonders.birds.push({ at: ray.ray.at(camera.position.length() * 0.55, new Vector3()), t: 0 })
+          planet.hit = 'sky'
+          play('whoosh')
+        } else {
+          const n = hit.point.clone().normalize()
+          const side = new Vector3(0, 1, 0).cross(n).normalize()
+          if (side.lengthSq() < 0.1) side.set(1, 0, 0)
+          if (hit.object.name === 'ocean') { wonders.fish.splice(0, wonders.fish.length - 1, { at: n.clone().multiplyScalar(R), up: n, side, t: 0 }); planet.hit = 'sea'; play('hop') }
+          else { wonders.flowers.splice(0, wonders.flowers.length - 1, { at: hit.point.clone(), up: n, t: 0 }); planet.hit = 'land'; play('tap') }
+        }
+      }
+    }
 
     if (screen === 'world') {
       g.updateMatrixWorld()
@@ -167,9 +213,11 @@ export function Planet() {
             <spriteMaterial map={built.lock} transparent depthWrite={false} />
           </sprite>
         ))}
+        <GlobeWonders />
         {BOATS.map((b, i) => <mesh key={i} ref={(m) => void (boats.current[i] = m)} geometry={built.boat} material={clay} position={b.position} scale={1.5} quaternion={b.quaternion} />)}
       </group>
       <group ref={sky}><Parts parts={built.clouds} shadows={false} /></group>
+      <Birds />
       <group ref={balloon} scale={1.5}><Parts parts={built.balloon} shadows={false} /></group>
     </group>
   )

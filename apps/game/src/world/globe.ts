@@ -15,6 +15,10 @@ export const planet = {
   anchors: new Map<string, Vector3>(),
   /** Screen position of each district, or null when it is behind the globe. */
   spots: new Map<string, { x: number; y: number } | null>(),
+  /** A tap on the planet that was not on a place, waiting to be answered. */
+  tap: null as { x: number; y: number } | null,
+  /** What the last tap hit, for the words on screen. */
+  hit: '' as '' | 'sea' | 'land' | 'sky' | 'balloon' | 'boat',
 }
 
 export function turnTo(id: string): void {

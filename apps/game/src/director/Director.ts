@@ -2,7 +2,7 @@ import { tileAt } from '@marivo/engine'
 import { formatNaira, type GameEvent, type Snapshot } from '@marivo/shared'
 import type { Batch } from '../net/transport'
 import { play } from '../audio/sound'
-import { GOLDS, PARTY, burst, shake } from '../board/fx'
+import { GOLDS, PARTY, burst, shake, fx } from '../board/fx'
 import { POSES } from '../board/layout'
 import { heroOf } from '../data/moments'
 import { ME, patchPlayer, patchView, useGame } from '../store/game'
@@ -10,12 +10,14 @@ import { KEY_NAMES } from '../ui/names'
 
 /** Milliseconds at normal speed. */
 const MS = {
-  turn: 350, dice: 1350, diceHold: 400, step: 190, jump: 950, land: 550, cash: 750, note: 1200,
+  turn: 350, dice: 1700, diceHold: 1000, step: 280, jump: 950, land: 550, cash: 750, note: 1200,
   moment: 2300, heroMoment: 3000, cardMoment: 1250,
   myCard: 6000, botCard: 2200, myKey: 3600, botKey: 2000, keyFlight: 800, vote: 1800, over: 900,
 }
 /** Opponents' turns run this much quicker. Cards and keys keep their reading time. */
-const BOT_PACE = 1.5
+const BOT_PACE = 2.2
+/** Opponents still walk slowly enough to count their steps. */
+const BOT_WALK = 1.5
 
 /** What the opponents say. They are people at a wedding, not machines. */
 type Mood = 'good' | 'bad' | 'key'
@@ -118,21 +120,26 @@ export class Director {
       case 'DiceRolled': {
         play('dice', MS.dice / pace)
         useGame.setState({ dice: { a: e.a, b: e.b, startedAt: performance.now(), ms: MS.dice / pace } })
+        fx.diceUntil = performance.now() + (MS.dice + MS.diceHold) / pace
         await this.wait(MS.dice)
-        shake(0.1)
+        shake(e.a === 6 && e.b === 6 ? 0.35 : 0.1)
         say(`${name(e.playerId)} rolled ${e.a + e.b}`)
-        return this.wait(MS.diceHold)
+        useGame.setState({ rolled: { a: e.a, b: e.b, id: e.seq } })
+        if (e.a === 6 && e.b === 6) { play('key'); burst({ x: fx.dice?.x ?? 0, y: 0.6, z: fx.dice?.z ?? 0 }, GOLDS, 40, 1.3) }
+        await this.wait(MS.diceHold)
+        return useGame.setState({ rolled: null })
       }
 
       case 'TokenMoved': {
         if (e.how === 'jump') play('whoosh')
-        const stepMs = (e.how === 'walk' ? MS.step : MS.jump) / pace
+        const walk = Math.min(pace, speed * BOT_WALK)
+        const stepMs = (e.how === 'walk' ? MS.step : MS.jump) / walk
         useGame.setState({
           motion: { playerId: e.playerId, from: e.from, path: e.path, how: e.how, startedAt: performance.now(), stepMs },
         })
-        await this.wait((e.how === 'walk' ? MS.step : MS.jump) * e.path.length)
+        await this.wait((e.how === 'walk' ? MS.step : MS.jump) * e.path.length, walk)
         patchPlayer(e.playerId, () => ({ tileIndex: e.to }))
-        return useGame.setState({ motion: null })
+        return useGame.setState({ motion: null, count: null })
       }
 
       case 'TileLanded': {

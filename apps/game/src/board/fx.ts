@@ -1,7 +1,7 @@
 import { CALM } from '../app/flags'
 
 /** Small shared values the scene reads every frame. Nothing here affects the rules. */
-export const fx = { shake: 0 }
+export const fx = { shake: 0, dice: null as { x: number; z: number } | null, diceUntil: 0 }
 export const shake = (amount: number): void => void (fx.shake = CALM ? 0 : Math.max(fx.shake, amount))
 
 export interface Burst { x: number; y: number; z: number; colors: readonly string[]; count: number; power: number }

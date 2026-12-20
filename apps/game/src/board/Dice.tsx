@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { CanvasTexture, Euler, Quaternion, SRGBColorSpace, Vector3, type Group } from 'three'
 import { useGame, type DiceThrow } from '../store/game'
 import { DECKS, tokenPositions } from './layout'
+import { fx } from './fx'
 
 const SIZE = 0.66
 const HALF = Math.PI / 2
@@ -89,6 +90,7 @@ export function Dice() {
       }
     }
     const { spin, centre } = current.current!
+    fx.dice = { x: centre.x, z: centre.z }
     const t = Math.min(1, (performance.now() - dice.startedAt) / dice.ms)
     const left = (1 - t) ** 2
     // Line the pair up across the view, whichever side of the board we look from.

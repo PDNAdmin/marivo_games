@@ -45,6 +45,7 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
       if (step.current !== i) {
         step.current = i
         play('hop')
+        if (motion.how === 'walk') useGame.setState({ count: { n: i + 1, of: motion.path.length } })
         burst(a, ['#FFF3D6', '#E9D3A6'], 3, 0.45)
       }
     } else if (view.result?.winnerId === me.id && !useGame.getState().busy) {
@@ -54,7 +55,8 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
       g.position.lerp(a, Math.min(1, delta * 4))
       tilt = Math.sin(t * 4.2) * 0.2
       squash = Math.sin(t * 8.4) * 0.06
-      big = 1.2
+      // The couple under the arch takes over from the piece
+      big = 0
     } else {
       step.current = -1
       seatPosition(me.tileIndex, seat, g.position)

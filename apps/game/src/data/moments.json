@@ -1,5 +1,4 @@
 {
-  "note": "One playful line per board space. Presentation only: the rules are in board.json. 'hero' picks a 3D set piece.",
   "0": { "line": "Back where it all began." },
   "1": { "line": "Who are your people?" },
   "2": { "line": "A letter, in your best handwriting." },
@@ -26,8 +25,8 @@
   "23": { "line": "Something good is coming.", "slam": "Blessed!" },
   "24": { "line": "Make way for the couple!" },
   "25": { "line": "Party jollof. Nothing beats it.", "hero": "jollof" },
-  "26": { "line": "One, two, three, cut!" },
-  "27": { "line": "Dance! The blessings are falling." },
+  "26": { "line": "One, two, three, cut!", "hero": "cake" },
+  "27": { "line": "Dance! The blessings are falling.", "hero": "dance" },
   "28": { "line": "Somebody here has a crush." },
   "29": { "line": "Something good is coming.", "slam": "Blessed!" },
   "30": { "line": "Catch it if you can." },
@@ -43,5 +42,6 @@
   "40": { "line": "Shh." },
   "41": { "line": "Ah! Who did this?", "slam": "Wahala!" },
   "42": { "line": "Pack your bags." },
-  "43": { "line": "Real life says hello." }
+  "43": { "line": "Real life says hello." },
+  "note": "One playful line per board space. Presentation only: the rules are in board.json. 'hero' picks a 3D set piece."
 }

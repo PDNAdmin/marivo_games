@@ -27,7 +27,7 @@ export function CameraRig() {
     if (inSpace(screen)) {
       if (!r.space) { r.space = true; orbit = tall ? 95 : 70; planet.dive = 0; planet.diving = false }
       if (planet.diving) planet.dive = Math.min(1, planet.dive + delta / 1.1)
-      const far = (district === null ? (tall ? 57 : 34) : tall ? 41 : 29) / planet.zoom
+      const far = (district === null ? (tall ? 64 : 38) : tall ? 46 : 31) / planet.zoom
       orbit = planet.diving ? orbit + (12.5 - orbit) * planet.dive ** 2 * 0.2 : damp(orbit, far, 2.2, Math.min(delta, 0.1))
       camera.position.set(0, orbit * 0.05, orbit)
       camera.lookAt(0, 0, 0)
@@ -95,6 +95,17 @@ export function CameraRig() {
       lookY = 1.5
     }
 
+    if (screen === 'play' && fx.dice && performance.now() < fx.diceUntil && !wholeBoard) {
+      // Down to the dice while they roll, so everyone sees what came up
+      const d = Math.hypot(fx.dice.x, fx.dice.z) || 1
+      angle = Math.atan2(fx.dice.x, fx.dice.z)
+      radius = d + (tall ? 5.2 : 4.2)
+      height = tall ? 5.4 : 4
+      lookX = fx.dice.x
+      lookY = 0.2
+      lookZ = fx.dice.z
+      pivot = 0
+    }
     if (moment && !wholeBoard && pivot) {
       radius *= 0.74
       height *= 0.8
