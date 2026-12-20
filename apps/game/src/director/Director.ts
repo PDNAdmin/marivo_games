@@ -12,7 +12,7 @@ import { KEY_NAMES } from '../ui/names'
 const MS = {
   turn: 350, dice: 1350, diceHold: 400, step: 190, jump: 950, land: 550, cash: 750, note: 1200,
   moment: 2300, heroMoment: 3000, cardMoment: 1250,
-  myCard: 6000, botCard: 2200, myKey: 3000, botKey: 1700, vote: 1800, over: 900,
+  myCard: 6000, botCard: 2200, myKey: 3600, botKey: 2000, keyFlight: 800, vote: 1800, over: 900,
 }
 /** Opponents' turns run this much quicker. Cards and keys keep their reading time. */
 const BOT_PACE = 1.5
@@ -167,13 +167,17 @@ export class Director {
         return useGame.setState({ reveal: null })
 
       case 'KeyAwarded':
-        patchPlayer(e.playerId, (p) => ({ keys: [...p.keys, e.key] }))
         play('key')
         burst(above(view?.players.find((p) => p.id === e.playerId)?.tileIndex ?? 0), GOLDS, 46, 1.4)
         if (e.playerId !== ME) say(name(e.playerId), quip(name(e.playerId), 'key'))
         useGame.setState({ reveal: { type: 'key', playerId: e.playerId, key: e.key } })
         await this.wait(e.playerId === ME ? MS.myKey : MS.botKey, speed)
-        return useGame.setState({ reveal: null })
+        if (this.stopped) return
+        // It shows on the player's card as the flying key lands there.
+        useGame.setState({ reveal: null })
+        patchPlayer(e.playerId, (p) => ({ keys: [...p.keys, e.key] }))
+        play('land')
+        return this.wait(MS.keyFlight)
 
       case 'CashChanged':
         play(e.delta < 0 ? 'pay' : 'coins')

@@ -59,11 +59,13 @@ export function CameraRig() {
     } else if (screen === 'play' && wholeBoard) {
       angle = 0
     } else if (screen === 'play' && view?.result) {
-      // The winner's lap
-      radius = tall ? 12 : 10.5
-      height = tall ? 5.4 : 4.4
-      angle = r.angle + delta * 0.5
-      lookY = tall ? 0.9 : 1.9
+      // Slowly in on the couple under the arch, swaying from side to side
+      if (r.beat !== -2) { r.beat = -2; r.at = clock.elapsedTime }
+      const t = clock.elapsedTime - r.at
+      angle = Math.sin(t * 0.28) * 0.32
+      radius = (tall ? 13 : 8.6) - Math.min(t, 9) * 0.14
+      height = 3.1
+      lookY = tall ? 2.3 : 2.2
     } else if (screen === 'begin' || screen === 'reel') {
       if (r.beat !== beat) { r.beat = beat; r.at = clock.elapsedTime }
       const t = clock.elapsedTime - r.at
@@ -136,7 +138,7 @@ export function CameraRig() {
     }
     // Slide the picture clear of the start menu, or up from behind the roll button.
     if (camera instanceof PerspectiveCamera) {
-      const shift = screen === 'intro' || screen === 'begin' || screen === 'reel' || screen === 'howto' ? [0, tall ? 0.06 : 0.05] : screen !== 'play' ? (tall ? [0, 0.22] : [-0.2, 0]) : wholeBoard ? [0, 0.1] : [0, tall ? 0.03 : 0.1]
+      const shift = screen === 'intro' || screen === 'begin' || screen === 'reel' || screen === 'howto' ? [0, tall ? 0.06 : 0.05] : screen === 'play' && view?.result ? (tall ? [0, 0.2] : [0.19, 0.02]) : screen !== 'play' ? (tall ? [0, 0.22] : [-0.2, 0]) : wholeBoard ? [0, 0.1] : [0, tall ? 0.03 : 0.1]
       camera.setViewOffset(size.width, size.height, shift[0]! * size.width, shift[1]! * size.height, size.width, size.height)
     }
   })

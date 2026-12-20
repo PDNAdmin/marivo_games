@@ -30,6 +30,7 @@ export function PickScreen() {
 
   return (
     <main className="gallery" style={{ '--c': PIECES[piece]!.color } as React.CSSProperties}>
+      <i className="curtain curtain--left" /><i className="curtain curtain--right" /><i className="pelmet" />
       <header><button type="button" className="pillow" onClick={goHome}>Back</button><h1>Choose your piece</h1><SoundButton /></header>
       <div
         className={live && !flat ? 'show show--live' : 'show'} role="radiogroup" aria-label="Pieces"
@@ -54,7 +55,7 @@ export function PickScreen() {
         {!flat && <Instead of={null}><Suspense fallback={null}><Turntable piece={piece} place={place} onLive={onLive} /></Suspense></Instead>}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); play('key'); restartMatch() }}>
-        <h2 aria-live="polite">{PIECES[piece]!.name}</h2>
+        <div key={piece} className="gallery__who" aria-live="polite"><h2>{PIECES[piece]!.name}</h2><p>{PIECES[piece]!.line}</p></div>
         <div className="gallery__row">
           <label className="field">
             <span>Your name</span>

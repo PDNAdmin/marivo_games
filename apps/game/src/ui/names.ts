@@ -12,13 +12,13 @@ export const KEY_NAMES: Record<KnotKey, string> = {
 export const KEY_ART: Record<KnotKey, string | null> = { spouse: null, ring, venue, officiant, holyBook }
 
 /** The figurines, in the order of the cells in figurines3d.webp. A player's avatarId is an index into this list. */
-export const PIECES: readonly { name: string; color: string }[] = [
-  { name: 'Agbada Groom', color: '#FFCE3A' },
-  { name: 'Gele Bride', color: '#FF5FAE' },
-  { name: 'Ankara Bride', color: '#2FB8FF' },
-  { name: 'Suit Groom', color: '#6FD14E' },
-  { name: 'Cobalt Bride', color: '#FF8A3D' },
-  { name: 'Teal Bride', color: '#B18CFF' },
+export const PIECES: readonly { name: string; color: string; line: string }[] = [
+  { name: 'Agbada Groom', color: '#FFCE3A', line: 'Arrives last, so that everyone sees the agbada.' },
+  { name: 'Gele Bride', color: '#FF5FAE', line: 'Her gele took an hour. It was worth it.' },
+  { name: 'Ankara Bride', color: '#2FB8FF', line: 'Danced at every rehearsal. Ready for the real thing.' },
+  { name: 'Suit Groom', color: '#6FD14E', line: 'Has the rings. Has checked twice.' },
+  { name: 'Cobalt Bride', color: '#FF8A3D', line: 'Cobalt from head to hem, and not one bit shy.' },
+  { name: 'Teal Bride', color: '#B18CFF', line: 'Calm, graceful, and already counting the keys.' },
 ]
 
 export const pieceOf = (p: PlayerState) => PIECES[Number(p.avatarId)] ?? PIECES[0]!

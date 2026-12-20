@@ -1,6 +1,6 @@
 import { Environment } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { MathUtils, type Group } from 'three'
 import roomUrl from '../assets/room.hdr'
 import { CALM } from '../app/flags'
@@ -40,7 +40,14 @@ const off = MathUtils.euclideanModulo(-Math.sign(at) * 0.35 - g.rotation.y + Mat
       g.rotation.y += off * k
     }
   })
-  return <group ref={ref} scale={0.2} visible={false}><primitive object={model} /></group>
+  // The same figurine upside down under the floor reads as a polished stage, for the price of one more drawing.
+  const mirror = useMemo(() => model.clone(), [model])
+  return (
+    <group ref={ref} scale={0.2} visible={false}>
+      <primitive object={model} />
+      {at === 0 && <primitive object={mirror} scale-y={-1} />}
+    </group>
+  )
 }
 
 function Live({ onLive }: { onLive: () => void }) {
@@ -58,6 +65,11 @@ export function Turntable({ piece, place, onLive }: { piece: number; place: (ind
       <directionalLight position={[3, 3, -4]} intensity={2.2} color={PIECES[piece]!.color} />
       <Suspense fallback={null}>
         <Environment files={roomUrl} environmentIntensity={0.5} />
+        {/* The polished floor, over the reflection */}
+        <mesh rotation-x={-Math.PI / 2} position-y={-0.002} renderOrder={2}>
+          <circleGeometry args={[6, 48]} />
+          <meshBasicMaterial color="#1c1040" transparent opacity={0.8} depthWrite={false} toneMapped={false} />
+        </mesh>
         {PIECES.map((p, i) => <Stand key={p.name} index={i} at={place(i)} />)}
         <Live onLive={onLive} />
       </Suspense>

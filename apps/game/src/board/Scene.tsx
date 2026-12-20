@@ -27,12 +27,18 @@ const Effects = lazy(() => import('./Effects'))
 const Planet = lazy(() => import('../world/Planet').then((m) => ({ default: m.Planet })))
 
 /** The couple in the first beat of the show-reel. */
+/** Who stands under the arch when each piece wins: groom on the left, bride on the right. */
+const PARTNER = [[0, 1], [0, 1], [3, 2], [3, 5], [3, 4], [3, 5]]
+
+/** The couple under the arch: on the title, and again when somebody wins. */
 function Couple() {
   useFigurine(0)
   useFigurine(1)
   const showing = useGame((s) => s.screen === 'begin' || (s.screen === 'reel' && s.beat === 0))
-  if (!showing) return null
-  return [0, 1].map((i) => <group key={i} position={[i ? 0.56 : -0.56, 0.98, 0]} scale={1.18}><Piece index={i} /></group>)
+  const winner = useGame((s) => (s.screen === 'play' && !s.busy && s.view?.result ? Number(s.view.players.find((p) => p.id === s.view!.result!.winnerId)?.avatarId ?? 0) : null))
+  if (!showing && winner === null) return null
+  const pair = winner === null ? [0, 1] : PARTNER[winner]!
+  return pair.map((piece, i) => <group key={piece} position={[i ? 0.56 : -0.56, 0.98, 0]} scale={1.18}><Piece index={piece} /></group>)
 }
 
 function PlanetReady() {

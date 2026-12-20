@@ -98,7 +98,7 @@ function PlayerCard({ p, current }: { p: PlayerState; current: boolean }) {
     if (flash) flyCoins(card.current, flash.delta > 0)
   }, [flash])
   return (
-    <li ref={card} className={`player${current ? ' is-current' : ''}${p.status === 'out' ? ' is-out' : ''}`} style={{ '--c': colorOf(p) } as React.CSSProperties}>
+    <li ref={card} data-player={p.id} className={`player${current ? ' is-current' : ''}${p.status === 'out' ? ' is-out' : ''}`} style={{ '--c': colorOf(p) } as React.CSSProperties}>
       <Figurine index={Number(p.avatarId)} face />
       <span className="player__name">{p.name}</span>
       <span className="player__cash">{p.status === 'out' ? 'Out' : formatNaira(p.cash)}</span>
@@ -108,7 +108,7 @@ function PlayerCard({ p, current }: { p: PlayerState; current: boolean }) {
         </span>
       )}
       <span className="keys" role="img" aria-label={`Keys: ${p.keys.map((k) => KEY_NAMES[k]).join(', ') || 'none'}`}>
-        {KNOT_KEYS.map((k) => <i key={k} className={p.keys.includes(k) ? 'has' : ''}><KeyArt name={k} /></i>)}
+        {KNOT_KEYS.map((k) => <i key={k} data-key={k} className={p.keys.includes(k) ? 'has' : ''}><KeyArt name={k} /></i>)}
         <b>{p.keys.length}/5</b>
       </span>
     </li>

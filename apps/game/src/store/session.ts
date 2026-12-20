@@ -77,10 +77,17 @@ export const demo = {
   land: (tile: number): boolean => local()?.force(ME, [1, 2], (me) => void (me.tileIndex = (tile + 41) % 44)) ?? false,
   key: (key: string): boolean => local()?.give(ME, key as KnotKey) ?? false,
   /** All keys but the Venue, then a walk onto the Venue corner. */
-  win: (): boolean => local()?.force(ME, [1, 2], (me) => {
-    me.keys = ['spouse', 'ring', 'officiant', 'holyBook']
-    me.tileIndex = 8
-  }) ?? false,
+  win: (): boolean => {
+    const keys: KnotKey[] = ['spouse', 'ring', 'officiant', 'holyBook']
+    const done = local()?.force(ME, [1, 2], (me) => {
+      me.keys = [...keys]
+      me.tileIndex = 8
+    }) ?? false
+    // Show the four keys on my card at once, so the last one reads as the fifth.
+    const { view } = useGame.getState()
+    if (done && view) useGame.setState({ view: { ...view, players: view.players.map((p) => (p.id === ME ? { ...p, keys } : p)) } })
+    return done
+  },
 }
 
 export const skipReveal = (): void => director?.skip()
