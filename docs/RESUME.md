@@ -4,6 +4,8 @@ State on 20 Dec 2026, branch `game/teaser`. Nothing is pushed to GitHub. The gam
 
 **Done on 20 Dec, evening:** instant title picture with the story playing while the 3D loads (2 to 5 s to the first tap on a slow phone connection, was about 30 s); purple and gold buttons and player cards; redrawn pictures for the 13 spaces that had none; bigger space names; the piece gallery as a stage with curtains; a full-screen Knot Key that flies to the player card; thick gold-edged cards; the winner under the arch with fireworks, petals and a certificate. Full match: 6.7 min, no errors.
 
+**Done on 20 Dec, late:** slower dice with a close camera and the numbers shown ("3 + 4 = 7", gold flash on double 6); steps counted on screen; a 7-page How to play guide (on the planet, before the first match, and in the match menu); arrows and instant swipe on the piece screen; planet with name tags, stronger colour, and fish, flowers, birds, boats and balloon that react to taps; First Dance and Cutting the Cake scenes. Full match 7.5 min.
+
 **Backup:** the version before these changes is still online at https://marivo-play-q7ulm6q8b-pdna-dmin.vercel.app/?world=1 (needs the Vercel login) and in git at `3060fcc`. To put it back as the main address: `npx vercel promote <that address>` in the deploy folder.
 
 **Done before:** all 3D models (phases A to D) and the planet, story, how-to, gallery, Moments, sound, presenter tools and flat fallback, wired behind `?world=1`.
@@ -33,4 +35,5 @@ npx vercel deploy --prod --yes
 - `hedge_garden`: leaves are rounded clumps.
 - Story captions (`reel.json`) and Moment lines (`moments.json`): need someone who knows the customs.
 - Drawn space pictures (`tools/spaces/draw.mjs`, spaces 1, 2, 3, 8, 19, 25, 28, 34, 36, 38, 39, 42, 43): stand-ins until the designer sends art.
+- Dance scene and jollof steam: not yet seen clearly in a screenshot; check on the phone.
 - Character lines in the gallery (`ui/names.ts`): need the owner's approval.
