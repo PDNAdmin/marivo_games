@@ -42,8 +42,8 @@ export const POSES = BOARD.map((t) => tilePose(t.index))
 /** Each seat has its own spot on a space, so tokens never overlap. */
 export function seatPosition(tile: number, seat: number, out = new Vector3()): Vector3 {
   const { x, z, rotation } = POSES[tile]!
-  const dx = seat % 2 === 0 ? -0.24 : 0.24
-  const dz = -0.2 + Math.floor(seat / 2) * 0.42
+  const dx = seat % 2 === 0 ? -0.25 : 0.25
+  const dz = 0.28 - Math.floor(seat / 2) * 0.5
   const cos = Math.cos(rotation)
   const sin = Math.sin(rotation)
   return out.set(x + dx * cos + dz * sin, 0, z - dx * sin + dz * cos)

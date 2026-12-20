@@ -6,8 +6,8 @@ export interface Profile {
   bots: number
 }
 
-const MATCH = 'marivo.match.1'
-const PROFILE = 'marivo.profile.1'
+const MATCH = 'marivo.match.2'
+const PROFILE = 'marivo.profile.2'
 
 /** Storage can be full, blocked or tampered with. None of that may stop a match. */
 function read(key: string): unknown {
@@ -49,7 +49,7 @@ export function loadProfile(): Profile {
     Number.isInteger(n) && (n as number) >= min && (n as number) <= max ? (n as number) : or
   return {
     name: typeof p?.name === 'string' ? p.name.slice(0, 12) : '',
-    piece: whole(p?.piece, 0, 5, 0),
+    piece: whole(p?.piece, 0, 3, 0),
     bots: whole(p?.bots, 1, 3, 2),
   }
 }

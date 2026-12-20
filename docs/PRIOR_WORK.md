@@ -17,3 +17,6 @@ Audit of the earlier prototype, 20 Dec 2026. It is in this repo (up to commit `4
 
 ## Unconfirmed
 Card text, amounts and the effects of 12 spaces: see `PLACEHOLDERS.md`. Rule defaults: see `RULES_DECISIONS.md`.
+
+## Hero shot (Step 1 of the new plan)
+Room light, shadows, glossy materials, raised rounded spaces, sharp 3D text, four real figurines as upright pictures, low follow camera, and four quality levels that step down when frames are slow (`quality.ts`).

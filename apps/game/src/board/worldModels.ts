@@ -1,7 +1,6 @@
 import type { Stage } from '@marivo/shared'
-import type { BufferGeometry } from 'three'
-import { PIECES } from '../ui/names'
-import { addFigurine } from './Figurine'
+import { CatmullRomCurve3, TubeGeometry, Vector3, type BufferGeometry } from 'three'
+import { GUESTS, addFigurine } from './guests'
 import { Kit } from './kit'
 import { ISLAND, STAGES } from './layout'
 
@@ -29,7 +28,7 @@ const GROUND: Record<Stage, [rim: string, top: string]> = {
 }
 
 function person(kit: Kit, piece: number, x: number, z: number, turn = 0, color?: string, scale = 0.62, y = 0): void {
-  const p = PIECES[piece]!
+  const p = GUESTS[piece]!
   kit.group({ at: [x, y, z], turn: [0, turn, 0], scale }, () => addFigurine(kit, color ? { ...p, color } : p, false))
 }
 
@@ -224,18 +223,23 @@ function plaza(): BufferGeometry {
     kit.cylinder(0.035, 0.05, 1.25, GOLD, { at: [x, 0.62, z] }, 10)
     kit.ball(0.08, PINK, { at: [x, 1.28, z] })
   }
+  const wire = Array.from({ length: 53 }, (_, i) => new Vector3(...bulb(i)))
+  kit.add(new TubeGeometry(new CatmullRomCurve3(wire), 156, 0.012, 5), '#3a2452')
   return kit.build()
+}
+
+/** Where bulb i hangs. Every 13th spot is a pole. */
+function bulb(i: number): [number, number, number] {
+  const a = Math.PI / 4 + (i / 52) * Math.PI * 2
+  return [Math.sin(a) * (ISLAND - 0.25), 1.25 - Math.sin(((i % 13) / 13) * Math.PI) * 0.25, Math.cos(a) * (ISLAND - 0.25)]
 }
 
 /** Bulbs that sag from pole to pole, following the round edge. */
 function lights(): BufferGeometry {
   const kit = new Kit()
-  const colors = ['#FFE79A', '#FFB3D6', '#FFFFFF', '#A8ECFF']
+  const colors = ['#FFC24A', '#FF7DB8', '#FFE3A0', '#6FD8FF']
   for (let i = 0; i < 52; i++) {
-    const t = (i % 13) / 13
-    if (t === 0) continue
-    const a = Math.PI / 4 + (i / 52) * Math.PI * 2
-    kit.ball(0.04, colors[i % 4]!, { at: [Math.sin(a) * (ISLAND - 0.25), 1.25 - Math.sin(t * Math.PI) * 0.25, Math.cos(a) * (ISLAND - 0.25)] })
+    if (i % 13) kit.ball(0.045, colors[i % 4]!, { at: bulb(i) })
   }
   return kit.build()
 }

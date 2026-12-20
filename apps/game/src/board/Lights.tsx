@@ -2,18 +2,21 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Color, type DirectionalLight, type HemisphereLight } from 'three'
 import { useGame } from '../store/game'
+import { useQuality } from './quality'
 
 /** Morning at the compound, noon at the ceremony, a party evening, and a sunset by the sea. */
 const MOOD = [
-  { sun: '#FFE6C9', sky: '#FFE3F0', strength: 2.1 },
-  { sun: '#FFF9EA', sky: '#DDF2FF', strength: 2 },
-  { sun: '#FFD48A', sky: '#D9CBFF', strength: 1.9 },
-  { sun: '#FFC294', sky: '#FFD3B8', strength: 2 },
+  { sun: '#FFE6C9', sky: '#FFE3F0', strength: 3.3 },
+  { sun: '#FFF9EA', sky: '#DDF2FF', strength: 3.2 },
+  { sun: '#FFD48A', sky: '#D9CBFF', strength: 2.9 },
+  { sun: '#FFC294', sky: '#FFD3B8', strength: 3.2 },
 ].map((m) => ({ sun: new Color(m.sun), sky: new Color(m.sky), strength: m.strength }))
 
 export function Lights() {
   const sun = useRef<DirectionalLight>(null)
   const sky = useRef<HemisphereLight>(null)
+  const shadowSize = useQuality((s) => (s.tier >= 2 ? 2048 : 1024))
+  const shadows = useQuality((s) => s.tier > 0)
 
   useFrame((_, delta) => {
     const { view, screen } = useGame.getState()
@@ -28,13 +31,15 @@ export function Lights() {
 
   return (
     <>
-      <hemisphereLight ref={sky} args={['#FFE3F0', '#C9A2C4', 2]} />
+      <hemisphereLight ref={sky} args={['#FFE3F0', '#8A5A48', 0.35]} />
       <directionalLight
+        key={shadowSize}
         ref={sun}
-        position={[-6, 13, 6]}
+        position={[-9, 10, 4]}
         intensity={2.1}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
+        castShadow={shadows}
+        shadow-mapSize={[shadowSize, shadowSize]}
+        shadow-radius={5}
         shadow-camera-left={-9}
         shadow-camera-right={9}
         shadow-camera-top={9}

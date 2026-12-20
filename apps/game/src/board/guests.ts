@@ -1,6 +1,6 @@
-import type { BufferGeometry } from 'three'
-import type { Look } from '../ui/names'
-import { Kit, boldLine, toon } from './kit'
+import type { Kit } from './kit'
+
+type Look = 'veil' | 'fila' | 'gele' | 'redCap' | 'drum' | 'kufi'
 
 export interface FigurineStyle {
   color: string
@@ -61,20 +61,12 @@ export function addFigurine(kit: Kit, { color, skin, look }: FigurineStyle, base
   }
 }
 
-const made = new Map<string, BufferGeometry>()
-
-export function Figurine(style: FigurineStyle) {
-  const key = `${style.look}${style.color}`
-  let shape = made.get(key)
-  if (!shape) {
-    const kit = new Kit()
-    addFigurine(kit, style)
-    made.set(key, (shape = kit.build()))
-  }
-  return (
-    <>
-      <mesh geometry={shape} material={toon} castShadow />
-      <mesh geometry={shape} material={boldLine} />
-    </>
-  )
-}
+/** The little people of the wedding world. */
+export const GUESTS: readonly FigurineStyle[] = [
+  { color: '#EA5297', skin: '#7A4A2B', look: 'veil' },
+  { color: '#00B6ED', skin: '#5A331E', look: 'fila' },
+  { color: '#FFCE3A', skin: '#8A5433', look: 'gele' },
+  { color: '#D63E43', skin: '#6B3F26', look: 'redCap' },
+  { color: '#F28A3D', skin: '#5A331E', look: 'drum' },
+  { color: '#75B94E', skin: '#7A4A2B', look: 'kufi' },
+]

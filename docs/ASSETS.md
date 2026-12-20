@@ -47,3 +47,12 @@ Deleted from `img/` in commit `fe20908`, about 500-700 px each. Restore one with
 | `cards` | Five generic quote cards | None; not the MARIVO decks |
 
 Four venue pictures may mean there are four Venue key cards. That is a guess: confirm with the client.
+
+## Used by the game (baked by `apps/game/tools/bake_art.py`)
+| File | Source | Licence |
+|---|---|---|
+| `room.hdr`, `backdrop.webp` | Poly Haven, Lebombo | CC0 |
+| `wood.webp`, `wood-normal.webp` | Poly Haven, wood_table_001 | CC0 |
+| `figurines.webp` | `marivo-handoff/art/characters` (generated) | Confirm commercial terms with the generator |
+| `spaces.webp` | Client art in `IMAN/EPS` and the printed board | Client |
+| `quicksand-bold.ttf` | Quicksand, fixed at weight 700 | OFL |

@@ -1,8 +1,8 @@
 import {
-  BackSide, BoxGeometry, BufferAttribute, Color, ConeGeometry, CylinderGeometry, DataTexture, Euler, IcosahedronGeometry, Matrix4,
-  MeshBasicMaterial, MeshToonMaterial, NearestFilter, OctahedronGeometry, Quaternion, RedFormat, SphereGeometry, TorusGeometry, Vector3,
-  type BufferGeometry,
+  BufferAttribute, Color, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, Matrix4, MeshBasicMaterial, MeshStandardMaterial,
+  OctahedronGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry,
 } from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 type V3 = readonly [number, number, number]
@@ -19,7 +19,7 @@ function matrix({ at = [0, 0, 0], turn = [0, 0, 0], scale = 1 }: Place): Matrix4
 
 /**
  * Builds a toy model out of simple shapes and merges it into one geometry, so a whole zone
- * costs two draw calls: the coloured model and its outline.
+ * costs one draw call.
  */
 export class Kit {
   private readonly parts: BufferGeometry[] = []
@@ -37,36 +37,22 @@ export class Kit {
   add(shape: BufferGeometry, color: string, place: Place = {}): this {
     shape.applyMatrix4(matrix(place)).applyMatrix4(this.world)
     const position = shape.getAttribute('position')
-    const normal = shape.getAttribute('normal')
     const count = position.count
     if (!shape.index) shape.setIndex(Array.from({ length: count }, (_, i) => i))
-
-    // Outlines need one shared direction per corner, or they split at hard edges.
-    const sums = new Map<string, Vector3>()
-    const keys: string[] = []
-    for (let i = 0; i < count; i++) {
-      const key = [position.getX(i), position.getY(i), position.getZ(i)].map((n) => Math.round(n * 1e4)).join()
-      const sum = sums.get(key) ?? new Vector3()
-      sums.set(key, sum.add(new Vector3(normal.getX(i), normal.getY(i), normal.getZ(i))))
-      keys.push(key)
-    }
-    for (const sum of sums.values()) sum.normalize()
     const c = new Color(color)
+    // Film tone mapping pales bright colours, so start a little richer.
+    const hsl = c.getHSL({ h: 0, s: 0, l: 0 })
+    if (hsl.s > 0.15) c.setHSL(hsl.h, Math.min(1, hsl.s * 1.1), hsl.l * 0.9)
     const colors = new Float32Array(count * 3)
-    const outline = new Float32Array(count * 3)
-    keys.forEach((key, i) => {
-      c.toArray(colors, i * 3)
-      sums.get(key)!.toArray(outline, i * 3)
-    })
+    for (let i = 0; i < count; i++) c.toArray(colors, i * 3)
     shape.deleteAttribute('uv')
     shape.setAttribute('color', new BufferAttribute(colors, 3))
-    shape.setAttribute('outline', new BufferAttribute(outline, 3))
     this.parts.push(shape)
     return this
   }
 
   box(w: number, h: number, d: number, color: string, place?: Place): this {
-    return this.add(new BoxGeometry(w, h, d), color, place)
+    return this.add(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.22), color, place)
   }
   cylinder(top: number, bottom: number, h: number, color: string, place?: Place, sides = 20): this {
     return this.add(new CylinderGeometry(top, bottom, h, sides), color, place)
@@ -104,23 +90,7 @@ export class Kit {
   }
 }
 
-const steps = new DataTexture(new Uint8Array([125, 195, 238, 255]), 4, 1, RedFormat)
-steps.minFilter = steps.magFilter = NearestFilter
-steps.needsUpdate = true
-
-export const toon = new MeshToonMaterial({ vertexColors: true, gradientMap: steps })
+/** Painted clay with a little shine. */
+export const clay = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42 })
 /** Bulbs, which shine by themselves. */
 export const glow = new MeshBasicMaterial({ vertexColors: true })
-
-function outlineMaterial(width: number): MeshBasicMaterial {
-  const m = new MeshBasicMaterial({ color: '#1d1033', side: BackSide })
-  m.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 outline;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += outline * ${width.toFixed(4)};`)
-  }
-  m.customProgramCacheKey = () => `outline${width}`
-  return m
-}
-export const thinLine = outlineMaterial(0.012)
-export const boldLine = outlineMaterial(0.02)

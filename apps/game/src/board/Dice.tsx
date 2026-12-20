@@ -1,5 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { CanvasTexture, Euler, Quaternion, SRGBColorSpace, Vector3, type Group } from 'three'
 import { useGame, type DiceThrow } from '../store/game'
 import { DECKS, tokenPositions } from './layout'
@@ -27,9 +28,6 @@ function face(n: number): CanvasTexture {
   const c = canvas.getContext('2d')!
   c.fillStyle = '#F6F0DF'
   c.fillRect(0, 0, 128, 128)
-  c.strokeStyle = '#2b1418'
-  c.lineWidth = 6
-  c.strokeRect(0, 0, 128, 128)
   c.fillStyle = '#C81E2B'
   if (n === 1) {
     // The printed dice have a heart for 1.
@@ -69,6 +67,7 @@ function landingSpot(from: Vector3): Vector3 {
 /** The tumble is scripted to finish on the numbers the engine rolled. */
 export function Dice() {
   const faces = useMemo(() => FACE_ORDER.map(face), [])
+  const shape = useMemo(() => new RoundedBoxGeometry(SIZE, SIZE, SIZE, 4, 0.09), [])
   const group = useRef<Group>(null)
   const current = useRef<Throw | null>(null)
 
@@ -112,10 +111,9 @@ export function Dice() {
   return (
     <group ref={group} visible={false}>
       {[0, 1].map((i) => (
-        <mesh key={i} castShadow>
-          <boxGeometry args={[SIZE, SIZE, SIZE]} />
+        <mesh key={i} geometry={shape} castShadow>
           {faces.map((map, n) => (
-            <meshStandardMaterial key={n} attach={`material-${n}`} map={map} roughness={0.4} />
+            <meshPhysicalMaterial key={n} attach={`material-${n}`} map={map} roughness={0.25} clearcoat={1} clearcoatRoughness={0.1} />
           ))}
         </mesh>
       ))}

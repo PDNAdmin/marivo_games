@@ -3,8 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Vector3, type Group } from 'three'
 import { useGame } from '../store/game'
-import { pieceOf } from '../ui/names'
-import { Figurine } from './Figurine'
+import { Piece } from './Piece'
 import { seatPosition, tokenPositions } from './layout'
 
 const a = new Vector3()
@@ -12,7 +11,6 @@ const b = new Vector3()
 
 export function Token({ player, seat }: { player: PlayerState; seat: number }) {
   const ref = useRef<Group>(null)
-  const { color, skin, look } = pieceOf(player)
 
   useEffect(() => {
     tokenPositions.set(player.id, new Vector3())
@@ -37,8 +35,6 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
       if (view.turn.playerId === me.id && !view.result) g.position.y = Math.abs(Math.sin(clock.elapsedTime * 3)) * 0.08
     }
     tokenPositions.get(me.id)?.copy(g.position)
-    // Face away from the middle, towards the camera.
-    g.rotation.y = Math.atan2(g.position.x, g.position.z)
     const scale = me.status === 'out' ? 0 : 1
     g.scale.setScalar(g.scale.x + (scale - g.scale.x) * Math.min(1, delta * 4))
     g.visible = g.scale.x > 0.02
@@ -46,7 +42,7 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
 
   return (
     <group ref={ref}>
-      <Figurine color={color} skin={skin} look={look} />
+      <Piece index={Number(player.avatarId)} />
     </group>
   )
 }

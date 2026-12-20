@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import type { BufferGeometry, Group } from 'three'
 import { useGame } from '../store/game'
-import { glow, thinLine, toon } from './kit'
+import { clay, glow } from './kit'
 import { STAGES } from './layout'
 import { during, pop } from './opening'
 import { FLOOR, buildWorld } from './worldModels'
@@ -44,7 +44,7 @@ export function World() {
     plane.current!.position.set(Math.sin(a) * 3.1, 2.4 + Math.sin(t * 0.9) * 0.15, Math.cos(a) * 3.1)
     plane.current!.rotation.set(0, a + Math.PI / 2, -0.25)
 
-    glow.color.setScalar(0.88 + 0.12 * Math.sin(t * 3))
+    glow.color.setScalar(2.2 + 0.6 * Math.sin(t * 3))
   })
 
   return (
@@ -68,10 +68,5 @@ export function World() {
 }
 
 function Model({ shape }: { shape: BufferGeometry }) {
-  return (
-    <>
-      <mesh geometry={shape} material={toon} castShadow receiveShadow />
-      <mesh geometry={shape} material={thinLine} />
-    </>
-  )
+  return <mesh geometry={shape} material={clay} castShadow receiveShadow />
 }
