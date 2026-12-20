@@ -2,7 +2,11 @@
 
 State on 20 Dec 2026, branch `game/teaser`. Nothing is pushed to GitHub. The game is online at https://marivo-play.vercel.app/?world=1 (Vercel project `marivo-play`, separate from the website).
 
-**Done:** all 3D models (phases A to D) and the planet, story, how-to, gallery, Moments, sound, presenter tools and flat fallback, wired behind `?world=1`.
+**Done on 20 Dec, evening:** instant title picture with the story playing while the 3D loads (2 to 5 s to the first tap on a slow phone connection, was about 30 s); purple and gold buttons and player cards; redrawn pictures for the 13 spaces that had none; bigger space names; the piece gallery as a stage with curtains; a full-screen Knot Key that flies to the player card; thick gold-edged cards; the winner under the arch with fireworks, petals and a certificate. Full match: 6.7 min, no errors.
+
+**Backup:** the version before these changes is still online at https://marivo-play-q7ulm6q8b-pdna-dmin.vercel.app/?world=1 (needs the Vercel login) and in git at `3060fcc`. To put it back as the main address: `npx vercel promote <that address>` in the deploy folder.
+
+**Done before:** all 3D models (phases A to D) and the planet, story, how-to, gallery, Moments, sound, presenter tools and flat fallback, wired behind `?world=1`.
 
 **Exact next step:** play one full match on a real iPhone and one on an Android phone, using the online link.
 
@@ -28,4 +32,5 @@ npx vercel deploy --prod --yes
 - `fabric_market`: the cloth has stripes, not the printed patterns in the reference.
 - `hedge_garden`: leaves are rounded clumps.
 - Story captions (`reel.json`) and Moment lines (`moments.json`): need someone who knows the customs.
-- Soft pictures on some spaces: see `PLACEHOLDERS.md`.
+- Drawn space pictures (`tools/spaces/draw.mjs`, spaces 1, 2, 3, 8, 19, 25, 28, 34, 36, 38, 39, 42, 43): stand-ins until the designer sends art.
+- Character lines in the gallery (`ui/names.ts`): need the owner's approval.

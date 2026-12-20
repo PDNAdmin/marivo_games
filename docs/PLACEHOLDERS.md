@@ -27,7 +27,7 @@ Names, order and printed instructions follow the printed board (`img/board.webp`
 
 | Spaces | Picture now | Needed |
 |---|---|---|
-| 1, 2, 3, 8, 19, 25 | Enlarged from the printed board, a little soft | Original files |
+| 1, 2, 3, 8, 19, 25, 28, 34, 36, 38, 39, 42, 43 | Drawn by us in the same flat style (`apps/game/tools/spaces/draw.mjs`) | Original files from the designer |
 | 28, 36, 39, 43 | Redrawn to match the print | Original files |
 | 34, 38, 42 | Our own stand-ins, because the print is pixelated | Original files |
 | 40 | Client art number 9 (sleeping). Our guess at the match | Confirmation |
