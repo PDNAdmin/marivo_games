@@ -1,6 +1,6 @@
 import { Environment, useTexture } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { EquirectangularReflectionMapping, SRGBColorSpace } from 'three'
 import backdropUrl from '../assets/backdrop.webp'
 import roomUrl from '../assets/room.hdr'
@@ -57,7 +57,11 @@ function Room() {
 
 /** Loading and the opening always drop frames, so only the match itself is judged. */
 function FrameJudge() {
-  useFrame((_, delta) => {
+  const frame = useRef(0)
+  useFrame(({ gl }, delta) => {
+    // Shadows are drawn every third frame. Nothing here moves fast enough to tell.
+    gl.shadowMap.autoUpdate = false
+    if (frame.current++ % 3 === 0) gl.shadowMap.needsUpdate = true
     if (useGame.getState().screen === 'play') judge(delta)
   })
   return null

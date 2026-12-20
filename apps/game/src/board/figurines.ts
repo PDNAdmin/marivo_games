@@ -29,7 +29,7 @@ export function useFigurine(index: number, guest = false): Group {
     copy.traverse((o) => {
       const mesh = o as Mesh
       if (!mesh.isMesh) return
-      mesh.castShadow = true
+      mesh.castShadow = !guest
       const material = mesh.material as MeshStandardMaterial
       if (!material.map) return
       material.map.anisotropy = 8
@@ -39,7 +39,7 @@ export function useFigurine(index: number, guest = false): Group {
       material.emissiveIntensity = 0.2
     })
     return copy
-  }, [scene])
+  }, [scene, guest])
 }
 /** Fetch the rest quietly, so the gallery opens at once. */
 export const preloadFigurines = () => FILES.forEach((f) => useGLTF.preload(f, DRACO))

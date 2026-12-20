@@ -6,7 +6,7 @@ import { useGame } from '../store/game'
 import { useFigurine } from './figurines'
 import { Parts } from './Parts'
 import { during, pop } from './opening'
-import { join, moving, useToy } from './toy'
+import { SURFACE, join, moving, useToy } from './toy'
 
 /** Wedding Town is 1.6 wide in Blender. This fills the middle of the board. */
 const SCALE = 4.35
@@ -67,7 +67,8 @@ export function Town() {
 
   return (
     <group ref={all}>
-      <Parts parts={town.still} />
+      <Parts parts={town.still.filter((p) => p.material === SURFACE.gold || p.material === SURFACE.matte || p.material === SURFACE.emissive)} shadows={false} />
+      <Parts parts={town.still.filter((p) => p.material !== SURFACE.gold && p.material !== SURFACE.matte && p.material !== SURFACE.emissive)} />
       <group position={town.ring.at}><Parts parts={town.ring.parts} /></group>
       {town.umbrellas.map((u, i) => <group key={i} ref={(g) => void (umbrellas.current[i] = g)} position={u.at}><Parts parts={u.parts} /></group>)}
       {GUESTS.map((_, i) => <Guest key={i} i={i} />)}
