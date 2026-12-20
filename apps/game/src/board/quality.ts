@@ -4,9 +4,11 @@ import { create } from 'zustand'
 export type Tier = 0 | 1 | 2 | 3
 
 const cores = navigator.hardwareConcurrency || 4
+/** Phones start without effects: smooth play matters more. */
+const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
 
 /** It starts from a guess, and only goes down, when frames are slow. */
-export const useQuality = create<{ tier: Tier }>(() => ({ tier: cores <= 4 ? 2 : 3 }))
+export const useQuality = create<{ tier: Tier }>(() => ({ tier: cores <= 4 ? (phone ? 1 : 2) : phone ? 2 : 3 }))
 
 export const MAX_DPR: Record<Tier, number> = { 3: 2, 2: 1.5, 1: 1.5, 0: 1 }
 

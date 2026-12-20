@@ -1,33 +1,51 @@
-import { useEffect, useState } from 'react'
-import { useGame } from '../store/game'
+import { useEffect, useRef, useState } from 'react'
+import { play } from '../audio/sound'
 import { loadProfile, saveProfile } from '../store/save'
 import { goHome, restartMatch } from '../store/session'
+import { Figurine } from './Art'
 import { PIECES } from './names'
+import { SoundButton } from './SoundButton'
 
+/** The showroom. Swipe or tap a figurine to bring it to the front. */
 export function PickScreen() {
   const [profile, setProfile] = useState(loadProfile)
   const { name, piece, bots } = profile
-
-  useEffect(() => {
-    saveProfile(profile)
-    useGame.setState({ picked: profile.piece })
-  }, [profile])
+  const from = useRef<number | null>(null)
+  const swiped = useRef(false)
+  useEffect(() => saveProfile(profile), [profile])
+  const choose = (i: number) => {
+    play('tap')
+    setProfile((p) => ({ ...p, piece: (i + PIECES.length) % PIECES.length }))
+  }
 
   return (
-    <main className="pick">
-      <form className="pick__panel" onSubmit={(e) => { e.preventDefault(); restartMatch() }}>
-        <fieldset>
-          <legend>Choose your piece</legend>
-          <div className="pieces">
-            {PIECES.map((p, i) => (
-              <label key={p.name} style={{ '--c': p.color } as React.CSSProperties}>
-                <input type="radio" name="piece" checked={piece === i} onChange={() => setProfile({ ...profile, piece: i })} />
-                <span>{p.name}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div className="pick__row">
+    <main className="gallery" style={{ '--c': PIECES[piece]!.color } as React.CSSProperties}>
+      <header><button type="button" className="pillow" onClick={goHome}>Back</button><h1>Choose your piece</h1><SoundButton /></header>
+      <div
+        className="show" role="radiogroup" aria-label="Pieces"
+        onPointerDown={(e) => { from.current = e.clientX; swiped.current = false }}
+        onPointerUp={(e) => {
+          const d = e.clientX - (from.current ?? e.clientX)
+          from.current = null
+          if (Math.abs(d) > 40) { swiped.current = true; choose(piece + (d < 0 ? 1 : -1)) }
+        }}
+      >
+        {PIECES.map((p, i) => {
+          // Places 0 (front), 1 and 2 (to the right) and -1 (to the left)
+          const at = ((i - piece + 5) % PIECES.length) - 1
+          return (
+            <button
+              key={p.name} type="button" role="radio" aria-checked={i === piece} aria-label={p.name} className={`stand stand--${at}`}
+              style={{ '--c': p.color } as React.CSSProperties} onClick={() => { if (!swiped.current && i !== piece) choose(i) }}
+            >
+              <Figurine index={i} />
+            </button>
+          )
+        })}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); play('key'); restartMatch() }}>
+        <h2 aria-live="polite">{PIECES[piece]!.name}</h2>
+        <div className="gallery__row">
           <label className="field">
             <span>Your name</span>
             <input
@@ -47,10 +65,7 @@ export function PickScreen() {
             </div>
           </fieldset>
         </div>
-        <div className="row row--pick">
-          <button type="button" className="btn btn--quiet" onClick={goHome}>Back</button>
-          <button type="submit" className="btn btn--lg">Start match</button>
-        </div>
+        <button type="submit" className="btn btn--lg">Start</button>
       </form>
     </main>
   )

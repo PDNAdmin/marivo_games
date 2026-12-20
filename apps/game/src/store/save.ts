@@ -34,6 +34,11 @@ export function clearMatch(): void {
   }
 }
 
+/** Things a returning player does not need to see again. */
+const SEEN = 'marivo.seen'
+export const seen = (what: string): boolean => (read(SEEN) as Record<string, boolean> | null)?.[what] === true
+export const markSeen = (what: string): void => write(SEEN, { ...(read(SEEN) as object | null), [what]: true })
+
 export const saveMatch = (state: GameState): void => (state.result ? clearMatch() : write(MATCH, state))
 
 export function loadMatch(): GameState | null {

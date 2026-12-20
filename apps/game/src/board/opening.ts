@@ -1,7 +1,9 @@
+import { CALM, WORLD } from '../app/flags'
+
 /** The opening lasts this long. Every part of the scene reads its own progress from one clock. */
 export const OPENING = 8
 
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const still = CALM || WORLD
 
 /** Seconds into the opening. It starts once the board has loaded, and only moves with drawn frames. */
 export const opening = { time: still ? OPENING : 0 }

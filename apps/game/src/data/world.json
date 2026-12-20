@@ -1,0 +1,11 @@
+{
+  "districts": [
+    { "id": "wedding_town", "name": "Wedding Town", "line": "Roll, celebrate and collect 5 Knot Keys.", "live": true },
+    { "id": "friends_plaza", "name": "Friends Plaza", "line": "Play with friends in your own private room.", "model": "fountain" },
+    { "id": "couple_garden", "name": "Couple Chemistry Garden", "line": "Couple Chemistry: how well do you two know each other?", "model": "hedge_garden" },
+    { "id": "party_arena", "name": "Owambe Arena", "line": "Party Mode: big-group games for the whole hall.", "model": "party_stage" },
+    { "id": "fashion_market", "name": "Aso-ebi Market", "line": "Wardrobe and fashion packs for your piece.", "model": "fabric_market" },
+    { "id": "stadium", "name": "Champions’ Stadium", "line": "Leagues and tournaments.", "model": "stadium" },
+    { "id": "quest_trail", "name": "Quest Trail", "line": "Wedding Quest: a journey from hello to I do.", "model": "quest_trail" }
+  ]
+}

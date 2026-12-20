@@ -1,0 +1,14 @@
+{
+  "note": "The show-reel. Captions need a cultural review before launch. 'art' is a list of board space numbers whose pictures are shown, 'shot' is a camera shot in CameraRig.",
+  "beats": [
+    { "ms": 4000, "shot": "couple", "art": [], "caption": "In Nigeria, a wedding is never just two people." },
+    { "ms": 5200, "shot": "introduction", "art": [2], "caption": "It begins when two families meet. A letter asks for her hand. Another says yes." },
+    { "ms": 4800, "shot": "introduction", "art": [3], "caption": "Then the list: gifts the bride’s family asks for, each one with meaning." },
+    { "ms": 4800, "shot": "introduction", "art": [6], "caption": "In Yoruba land, two MCs, the Alaga, run the whole show with humour." },
+    { "ms": 5000, "shot": "ceremony", "art": [4], "caption": "Among the Igbo, the bride carries palm wine through the crowd to find her groom." },
+    { "ms": 4800, "shot": "ceremony", "art": [9], "caption": "Among the Hausa, the bride’s friends bargain, and her hands are painted with henna." },
+    { "ms": 5400, "shot": "reception", "art": [25, 26, 31], "caption": "Then the owambe: family outfits in matching cloth, jollof, music, dancing." },
+    { "ms": 3400, "shot": "honeymoon", "art": [36], "caption": "And finally, a quiet beginning." },
+    { "ms": 3400, "shot": "rise", "art": [], "caption": "Hundreds of tribes. One celebration." }
+  ]
+}

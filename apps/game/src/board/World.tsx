@@ -18,7 +18,8 @@ export function World() {
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
-    const picking = useGame.getState().screen === 'pick'
+    const { screen, view } = useGame.getState()
+    const picking = screen === 'pick' || screen === 'begin' || screen === 'reel' || !!view?.result
 
     zones.current.forEach((zone, i) => {
       const up = pop(during(3 + i * 0.6, 4.1 + i * 0.6))

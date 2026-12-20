@@ -1,23 +1,39 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
-import { useGame } from '../store/game'
+import reel from '../data/reel.json'
+import { inSpace, useGame } from '../store/game'
+import { planet } from '../world/globe'
+import { fx } from './fx'
 import { tokenPositions } from './layout'
 import { OPENING, during, opening, smooth } from './opening'
 
 const { damp, euclideanModulo } = MathUtils
+const SIDE: Record<string, number> = { introduction: 0, ceremony: 1, reception: 2, honeymoon: 3 }
+/** Camera distance from the globe in space. */
+let orbit = 90
 
 /**
  * Circles the board to stay behind whoever is playing. Working in angle, distance and height
  * keeps the camera outside the board when play jumps from one side to the other.
  */
 export function CameraRig() {
-  const rig = useRef({ angle: 0.5, radius: 20, height: 14, look: new Vector3(), pivot: 0 })
+  const rig = useRef({ angle: 0.5, radius: 20, height: 14, look: new Vector3(), pivot: 0, space: false, beat: -1, at: 0 })
 
-  useFrame(({ camera, size }, delta) => {
+  useFrame(({ camera, size, clock }, delta) => {
     const r = rig.current
-    const { screen, view, wholeBoard } = useGame.getState()
+    const { screen, view, wholeBoard, beat, district, moment } = useGame.getState()
     const tall = size.width < size.height
+    if (inSpace(screen)) {
+      if (!r.space) { r.space = true; orbit = tall ? 95 : 70; planet.dive = 0; planet.diving = false }
+      if (planet.diving) planet.dive = Math.min(1, planet.dive + delta / 1.1)
+      const far = (district === null ? (tall ? 57 : 34) : tall ? 41 : 29) / planet.zoom
+      orbit = planet.diving ? orbit + (12.5 - orbit) * planet.dive ** 2 * 0.2 : damp(orbit, far, 2.2, Math.min(delta, 0.1))
+      camera.position.set(0, orbit * 0.05, orbit)
+      camera.lookAt(0, 0, 0)
+      if (camera instanceof PerspectiveCamera) camera.setViewOffset(size.width, size.height, 0, size.height * (tall ? 0.08 : 0.09) * (1 - planet.dive), size.width, size.height)
+      return
+    }
     const focus = view && !view.result ? tokenPositions.get(view.turn.playerId) : undefined
 
     let angle = r.angle + delta * 0.12
@@ -42,14 +58,51 @@ export function CameraRig() {
       pivot = 1
     } else if (screen === 'play' && wholeBoard) {
       angle = 0
-    } else if (screen === 'pick') {
+    } else if (screen === 'play' && view?.result) {
+      // The winner's lap
+      radius = tall ? 11 : 8.5
+      height = tall ? 5.4 : 4.4
+      angle = r.angle + delta * 0.5
+      lookY = tall ? 0.4 : 1.4
+    } else if (screen === 'begin' || screen === 'reel') {
+      if (r.beat !== beat) { r.beat = beat; r.at = clock.elapsedTime }
+      const t = clock.elapsedTime - r.at
+      const shot = screen === 'begin' ? 'couple' : reel.beats[beat]?.shot ?? 'rise'
+      if (shot === 'couple') {
+        angle = -0.3 + Math.sin(t * 0.35) * 0.16
+        radius = (tall ? 8.6 : 6.4) - Math.min(t, 6) * 0.12
+        height = 3
+        lookY = tall ? 2.35 : 2.2
+      } else if (shot === 'rise') {
+        angle = r.angle + delta * 0.3
+        radius = 6
+        height = 12 + t * 9
+      } else {
+        const side = SIDE[shot] ?? 0
+        angle = (side * Math.PI) / 2 - 0.42 + t * 0.11
+        radius = tall ? 10.6 : 8.4
+        height = tall ? 4.6 : 3.5
+        lookX = Math.sin((side * Math.PI) / 2) * 1.6
+        lookZ = Math.cos((side * Math.PI) / 2) * 1.6
+        lookY = 0.8
+      }
+    } else if (screen === 'pick' || screen === 'howto') {
       angle = 0
       radius = tall ? 8.4 : 7
       height = 4.6
       lookY = 1.5
     }
 
+    if (moment && !wholeBoard && pivot) {
+      radius *= 0.74
+      height *= 0.8
+    }
     const dt = Math.min(delta, 0.1)
+    if (r.space || (screen === 'begin' && clock.elapsedTime < 1)) {
+      // Straight to the new shot: clouds cover the cut.
+      r.angle = angle; r.radius = radius * 1.5; r.height = height * 2.2; r.look.set(lookX, lookY, lookZ)
+      r.space = false
+    }
     if (opening.time < OPENING) {
       // Scripted: low in front of the closed box, down into the world as it unfolds, then back.
       const closeIn = smooth(during(1.4, 4))
@@ -76,9 +129,14 @@ export function CameraRig() {
 
     camera.position.set(r.look.x * r.pivot + Math.sin(r.angle) * r.radius, r.height, r.look.z * r.pivot + Math.cos(r.angle) * r.radius)
     camera.lookAt(r.look)
+    if (fx.shake > 0.002) {
+      camera.position.x += (Math.random() - 0.5) * fx.shake
+      camera.position.y += (Math.random() - 0.5) * fx.shake
+      fx.shake *= Math.exp(-7 * dt)
+    }
     // Slide the picture clear of the start menu, or up from behind the roll button.
     if (camera instanceof PerspectiveCamera) {
-      const shift = screen === 'intro' ? [0, 0] : screen !== 'play' ? (tall ? [0, 0.22] : [-0.2, 0]) : wholeBoard ? [0, 0.1] : [0, tall ? 0.03 : 0.1]
+      const shift = screen === 'intro' || screen === 'begin' || screen === 'reel' || screen === 'howto' ? [0, tall ? 0.06 : 0.05] : screen !== 'play' ? (tall ? [0, 0.22] : [-0.2, 0]) : wholeBoard ? [0, 0.1] : [0, tall ? 0.03 : 0.1]
       camera.setViewOffset(size.width, size.height, shift[0]! * size.width, shift[1]! * size.height, size.width, size.height)
     }
   })

@@ -1,3 +1,4 @@
+import { useGame } from '../store/game'
 import { Component, type ReactNode } from 'react'
 import { clearMatch } from '../store/save'
 
@@ -23,5 +24,23 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
         <button type="button" className="btn btn--lg" onClick={this.restart}>Restart</button>
       </main>
     )
+  }
+}
+
+/** If the 3D scene breaks, the match goes on with the flat board. */
+export class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  override componentDidCatch(error: unknown) {
+    console.warn('3D stopped, so the flat board is used.', error)
+    useGame.setState({ flat: true, ready: true })
+  }
+
+  override render() {
+    return this.state.failed ? null : this.props.children
   }
 }

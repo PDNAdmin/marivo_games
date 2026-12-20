@@ -3,6 +3,6 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
-  assetsInclude: ['**/*.hdr'],
+  assetsInclude: ['**/*.hdr', '**/*.glb'],
   server: { port: 5180, strictPort: true },
 })

@@ -1,10 +1,10 @@
+import { DEMO, NO_3D, WORLD } from '../app/flags'
 import type { Card, KnotKey, PlayerId, PlayerState, Snapshot } from '@marivo/shared'
 import { create } from 'zustand'
 
 export const ME: PlayerId = 'me'
 
-/** Presenter tools: add ?demo=1 to the address. */
-export const DEMO = new URLSearchParams(location.search).get('demo') === '1'
+export { DEMO }
 
 export interface DiceThrow {
   a: number
@@ -26,8 +26,15 @@ export type Reveal =
   | { type: 'card'; playerId: PlayerId; card: Card }
   | { type: 'key'; playerId: PlayerId; key: KnotKey }
 
+/** A piece has landed: the name slams in, something happens, then the result. */
+export interface Moment { tile: number; playerId: PlayerId; id: number; ms: number }
+
+export type Screen = 'intro' | 'home' | 'begin' | 'reel' | 'world' | 'howto' | 'pick' | 'play'
+/** Screens out in space. The board is hidden there. */
+export const inSpace = (s: Screen): boolean => s === 'world'
+
 interface GameView {
-  screen: 'intro' | 'home' | 'pick' | 'play'
+  screen: Screen
   /** What the player sees now. It trails the engine while the director plays events. */
   view: Snapshot | null
   /** The director is still playing events, so nobody may act yet. */
@@ -37,16 +44,27 @@ interface GameView {
   dice: DiceThrow | null
   motion: Motion | null
   reveal: Reveal | null
+  moment: Moment | null
   /** Last cash change per player, for the HUD. The id restarts the animation. */
   cashFlash: Record<PlayerId, { delta: number; id: number }>
   speed: 1 | 4
   wholeBoard: boolean
-  /** The piece shown on the pick screen. */
-  picked: number
+  /** The current beat of the show-reel. */
+  beat: number
+  /** Index of the district in focus on the planet. */
+  district: number | null
+  /** Clouds cover the screen while the scene behind them changes. */
+  clouds: 'off' | 'in' | 'out'
+  /** The board and everything on it has loaded. */
+  ready: boolean
+  /** The big greeting over the planet, after the show-reel. */
+  welcome: boolean
+  /** 3D is not available, so flat pictures are used. */
+  flat: boolean
 }
 
-export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'picked'> = {
-  screen: 'home',
+export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'beat' | 'district' | 'clouds' | 'ready' | 'flat' | 'welcome'> = {
+  screen: WORLD ? 'world' : 'home',
   view: null,
   busy: false,
   message: '',
@@ -54,10 +72,11 @@ export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'picked'> = {
   dice: null,
   motion: null,
   reveal: null,
+  moment: null,
   cashFlash: {},
 }
 
-export const useGame = create<GameView>(() => ({ ...IDLE, screen: 'intro', speed: 1, wholeBoard: false, picked: 0 }))
+export const useGame = create<GameView>(() => ({ ...IDLE, screen: WORLD ? 'begin' : 'intro', speed: 1, wholeBoard: false, beat: 0, district: null, clouds: 'off', ready: NO_3D, flat: NO_3D, welcome: false }))
 
 export function patchPlayer(id: PlayerId, change: (p: PlayerState) => Partial<PlayerState>): void {
   useGame.setState(({ view }) =>

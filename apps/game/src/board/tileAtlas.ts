@@ -26,6 +26,12 @@ function cell(index: number): { x: number; y: number; w: number } {
   return k === 0 ? { x: side * H, y: H * 4, w: H } : { x: (k - 1) * W, y: side * H, w: W }
 }
 
+/** From a place on one space (0 to 1, v up) to the same place in the atlas. */
+export function atlasUv(index: number, u: number, v: number): [number, number] {
+  const { x, y, w } = cell(index)
+  return [(x + u * w) / ATLAS_W, 1 - (y + (1 - v) * H) / ATLAS_H]
+}
+
 /** Pictures are in a sheet 8 wide and 6 high, by space number. Words are added in 3D, so they stay sharp. */
 function drawSpace(c: CanvasRenderingContext2D, tile: Tile, art: CanvasImageSource): void {
   const { x, y } = cell(tile.index)

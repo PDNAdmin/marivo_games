@@ -1,5 +1,5 @@
 import { QUICK_MATCH, apply, createGame, nextBotCommand, tickTimeouts, toSnapshot, type ApplyResult, type GameState } from '@marivo/engine'
-import type { Command, GameEvent, PlayerSetup } from '@marivo/shared'
+import type { Command, GameEvent, KnotKey, PlayerId, PlayerSetup, PlayerState } from '@marivo/shared'
 import { saveMatch } from '../store/save'
 import type { Batch, GameTransport } from './transport'
 
@@ -37,6 +37,26 @@ export class LocalTransport implements GameTransport {
 
   send(command: Command): void {
     if (this.state) this.take(apply(this.state, command, { now: Date.now() }))
+  }
+
+  /** Presenter tools: chosen dice, and an optional change to the player first. */
+  force(id: PlayerId, dice: [number, number], change?: (me: PlayerState) => void): boolean {
+    if (!this.state) return false
+    const state = structuredClone(this.state)
+    change?.(state.players.find((p) => p.id === id)!)
+    this.take(apply(state, { type: 'ROLL', playerId: id }, { now: Date.now(), forceDice: dice }))
+    return true
+  }
+
+  give(id: PlayerId, key: KnotKey): boolean {
+    if (!this.state) return false
+    const state = structuredClone(this.state)
+    const me = state.players.find((p) => p.id === id)!
+    // The fifth key has to be won on the board.
+    if (!me.keys.includes(key) && me.keys.length < 4) me.keys.push(key)
+    this.state = state
+    this.onBatch({ events: [], snapshot: toSnapshot(state) })
+    return true
   }
 
   ready(): void {

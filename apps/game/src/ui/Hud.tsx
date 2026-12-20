@@ -1,15 +1,23 @@
 import { KNOT_KEYS, formatNaira, type PlayerState } from '@marivo/shared'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { CALM } from '../app/flags'
+import { play } from '../audio/sound'
 import { DEMO, ME, useGame } from '../store/game'
+import { markSeen, seen } from '../store/save'
 import { act, goHome, restartMatch } from '../store/session'
+import { Figurine } from './Art'
+import { DemoPanel } from './DemoPanel'
 import { EndScreen } from './EndScreen'
 import { KeyArt } from './KeyArt'
+import { MomentCard } from './MomentCard'
 import { colorOf, KEY_NAMES } from './names'
 import { ChoicePrompt, RevealCard, VotePrompt } from './Prompts'
+import { SoundButton } from './SoundButton'
 
 export function Hud() {
-  const { view, busy, message, detail, speed, wholeBoard } = useGame()
+  const { view, busy, message, detail, wholeBoard } = useGame()
   const [menu, setMenu] = useState(false)
+  const [firstRoll, setFirstRoll] = useState(() => !seen('roll'))
   const myRoll = !busy && view?.turn.phase === 'awaitRoll' && view.turn.playerId === ME
 
   useEffect(() => {
@@ -24,6 +32,12 @@ export function Hud() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const roll = () => {
+    play('tap')
+    if (firstRoll) { markSeen('roll'); setFirstRoll(false) }
+    act({ type: 'ROLL' })
+  }
+
   if (!view) return null
   const iAmOut = view.players.some((p) => p.id === ME && p.status === 'out')
 
@@ -35,17 +49,18 @@ export function Hud() {
           {detail && <span>{detail}</span>}
         </p>
         <div className="tools">
-          {DEMO && <button type="button" aria-pressed={speed === 4} onClick={() => useGame.setState({ speed: speed === 1 ? 4 : 1 })}>Fast</button>}
-          <button type="button" aria-pressed={wholeBoard} onClick={() => useGame.setState({ wholeBoard: !wholeBoard })}>Whole board</button>
-          <button type="button" onClick={() => setMenu(true)}>Menu</button>
+          <button type="button" className="round" aria-label="Menu" onClick={() => setMenu(true)}><Icon d="M4 7h16M4 12h16M4 17h16" /></button>
+          <SoundButton />
+          <button type="button" className="round" aria-label="Whole board" aria-pressed={wholeBoard} onClick={() => useGame.setState({ wholeBoard: !wholeBoard })}><Icon d="M4 4h16v16H4zM9 9h6v6H9z" /></button>
         </div>
       </div>
 
       <div className="bottom">
+        {firstRoll && myRoll && <p className="tip">Tap Roll to throw the dice</p>}
         {!iAmOut && (
-          <button type="button" className="btn btn--lg roll" disabled={!myRoll} onClick={() => act({ type: 'ROLL' })}>
-            {myRoll && <Countdown deadline={view.turn.deadlineTs} />}
-            Roll dice
+          <button type="button" className="btn btn--lg roll" disabled={!myRoll} onClick={roll}>
+            {myRoll && <Ring deadline={view.turn.deadlineTs} />}
+            {myRoll || view.turn.playerId === ME ? 'Roll' : `${view.players.find((p) => p.id === view.turn.playerId)?.name ?? ''} is playing`}
           </button>
         )}
         <ul className="players" aria-label="Players">
@@ -53,19 +68,21 @@ export function Hud() {
         </ul>
       </div>
 
+      <MomentCard />
       <RevealCard />
       <ChoicePrompt />
       <VotePrompt />
       {view.result && !busy && <EndScreen />}
+      {DEMO && <DemoPanel />}
       {menu && (
         <div className="veil">
           <section className="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">
             <h2 id="menu-title">Paused for a moment?</h2>
-            <p>If you go home, this match is saved and you can continue it.</p>
+            <p>If you quit, this match is saved and you can continue it.</p>
             <div className="row">
               <button type="button" className="btn" autoFocus onClick={() => setMenu(false)}>Keep playing</button>
               <button type="button" className="btn btn--plain" onClick={() => { setMenu(false); restartMatch() }}>Restart match</button>
-              <button type="button" className="btn btn--plain" onClick={goHome}>Quit to home</button>
+              <button type="button" className="btn btn--plain" onClick={goHome}>Quit</button>
             </div>
           </section>
         </div>
@@ -76,8 +93,13 @@ export function Hud() {
 
 function PlayerCard({ p, current }: { p: PlayerState; current: boolean }) {
   const flash = useGame((s) => s.cashFlash[p.id])
+  const card = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (flash) flyCoins(card.current, flash.delta > 0)
+  }, [flash])
   return (
-    <li className={`player${current ? ' is-current' : ''}${p.status === 'out' ? ' is-out' : ''}`} style={{ '--c': colorOf(p) } as React.CSSProperties}>
+    <li ref={card} className={`player${current ? ' is-current' : ''}${p.status === 'out' ? ' is-out' : ''}`} style={{ '--c': colorOf(p) } as React.CSSProperties}>
+      <Figurine index={Number(p.avatarId)} face />
       <span className="player__name">{p.name}</span>
       <span className="player__cash">{p.status === 'out' ? 'Out' : formatNaira(p.cash)}</span>
       {flash && p.status === 'active' && (
@@ -87,6 +109,7 @@ function PlayerCard({ p, current }: { p: PlayerState; current: boolean }) {
       )}
       <span className="keys" role="img" aria-label={`Keys: ${p.keys.map((k) => KEY_NAMES[k]).join(', ') || 'none'}`}>
         {KNOT_KEYS.map((k) => <i key={k} className={p.keys.includes(k) ? 'has' : ''}><KeyArt name={k} /></i>)}
+        <b>{p.keys.length}/5</b>
       </span>
     </li>
   )
@@ -100,4 +123,41 @@ export function Countdown({ deadline }: { deadline: number }) {
   }, [])
   const left = Math.max(0, Math.ceil((deadline - now) / 1000))
   return <span className={`count${left <= 5 ? ' count--low' : ''}`} aria-label={`${left} seconds left`}>{left}</span>
+}
+
+/** The turn clock: a ring that empties around the seconds left. */
+function Ring({ deadline }: { deadline: number }) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(id)
+  }, [])
+  const left = Math.max(0, (deadline - now) / 1000)
+  return (
+    <span className={`ring${left <= 6 ? ' ring--low' : ''}`} style={{ '--p': Math.min(1, left / 25) } as React.CSSProperties} aria-label={`${Math.ceil(left)} seconds left`}>{Math.ceil(left)}</span>
+  )
+}
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+)
+
+/** Gold discs between the middle of the board and a player. Plain shapes, not real money. */
+function flyCoins(card: HTMLElement | null, toPlayer: boolean): void {
+  if (CALM || !card?.animate) return
+  const box = card.getBoundingClientRect()
+  const x = innerWidth / 2 - box.left - box.width / 2
+  const y = innerHeight * 0.42 - box.top
+  for (let i = 0; i < 7; i++) {
+    const coin = document.createElement('i')
+    coin.className = 'coin'
+    card.append(coin)
+    const far = `translate(${x + (Math.random() - 0.5) * 120}px, ${y + (Math.random() - 0.5) * 90}px) scale(1.2)`
+    const near = 'translate(0, 0) scale(.5)'
+    const run = coin.animate(
+      [{ transform: toPlayer ? far : near, opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.85 }, { transform: toPlayer ? near : far, opacity: 0 }],
+      { duration: 620, delay: i * 55, easing: 'cubic-bezier(.5,0,.4,1)', fill: 'both' },
+    )
+    run.onfinish = run.oncancel = () => coin.remove()
+  }
 }

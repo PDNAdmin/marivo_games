@@ -1,38 +1,40 @@
 import { Environment, useTexture } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, lazy, useRef } from 'react'
-import { EquirectangularReflectionMapping, SRGBColorSpace, type Group } from 'three'
+import { Suspense, lazy, useEffect } from 'react'
+import { EquirectangularReflectionMapping, SRGBColorSpace } from 'three'
 import backdropUrl from '../assets/backdrop.webp'
 import roomUrl from '../assets/room.hdr'
-import { useGame } from '../store/game'
+import { NEW_BOARD, WORLD } from '../app/flags'
+import { inSpace, useGame } from '../store/game'
 import { Board } from './Board'
 import { CameraRig } from './CameraRig'
 import { Dice } from './Dice'
 import { Labels } from './Labels'
 import { Lights } from './Lights'
+import { MomentProps } from './MomentProps'
+import { Particles } from './Particles'
 import { Piece } from './Piece'
 import { MAX_DPR, judge, useQuality } from './quality'
 import { Table } from './Table'
 import { Token } from './Token'
 import { World } from './World'
+import { RingBoard } from './RingBoard'
+import { Town } from './Town'
 
 const Effects = lazy(() => import('./Effects'))
+const Planet = lazy(() => import('../world/Planet').then((m) => ({ default: m.Planet })))
 
-/** The piece being chosen, on the stage in the middle of the world. */
-function PickedPiece() {
-  const ref = useRef<Group>(null)
-  const picked = useGame((s) => s.picked)
-  const showing = useGame((s) => s.screen === 'pick')
-  useFrame(({ clock }) => {
-    if (!ref.current) return
-    ref.current.position.y = 0.7 + Math.abs(Math.sin(clock.elapsedTime * 2.4)) * 0.1
-  })
+/** The couple in the first beat of the show-reel. */
+function Couple() {
+  const showing = useGame((s) => s.screen === 'begin' || (s.screen === 'reel' && s.beat === 0))
   if (!showing) return null
-  return (
-    <group ref={ref} scale={1.5}>
-      <Piece index={picked} />
-    </group>
-  )
+  return [0, 1].map((i) => <group key={i} position={[i ? 0.62 : -0.62, 1.05, 0.4]} scale={1.35}><Piece index={i} /></group>)
+}
+
+/** Tells the opening screens that everything on the board is loaded. */
+function Ready() {
+  useEffect(() => void useGame.setState({ ready: true }), [])
+  return null
 }
 
 /** A soft golden room around the table. */
@@ -55,23 +57,34 @@ function FrameJudge() {
 export function Scene() {
   const players = useGame((s) => s.view?.players)
   const tier = useQuality((s) => s.tier)
+  const space = useGame((s) => inSpace(s.screen))
   return (
-    <Canvas className="scene" shadows="percentage" dpr={[1, MAX_DPR[tier]]} onCreated={({ gl }) => void (gl.toneMappingExposure = 1.1)} camera={{ fov: 42, position: [8, 14, 18], near: 0.5, far: 120 }}>
+    <Canvas className="scene" shadows="percentage" dpr={[1, MAX_DPR[tier]]} onCreated={({ gl }) => {
+      gl.toneMappingExposure = 1.1
+      // The phone took the graphics memory back: carry on with the flat version.
+      gl.domElement.addEventListener('webglcontextlost', () => useGame.setState({ flat: true }))
+    }} camera={{ fov: 42, position: [8, 14, 18], near: 0.5, far: 120 }}>
       <color attach="background" args={['#352665']} />
       <Lights />
       <FrameJudge />
       <CameraRig />
       <Suspense fallback={null}>
         <Environment files={roomUrl} environmentIntensity={0.42} environmentRotation={[0, 2.2, 0]} />
-        <Room />
+        {space ? <color attach="background" args={['#12143f']} /> : <Room />}
+        <group visible={!space}>
         <Table />
-        <Board />
+        {NEW_BOARD ? <RingBoard /> : <Board />}
         <Labels />
-        <World />
+        {NEW_BOARD ? <Town /> : <World />}
         {players?.map((p, seat) => <Token key={p.id} player={p} seat={seat} />)}
-        <PickedPiece />
+        <Couple />
+        <MomentProps />
+        <Particles />
         <Dice />
+        </group>
+        <Ready />
       </Suspense>
+      {WORLD && <Suspense fallback={null}><group visible={space}><Planet /></group></Suspense>}
       <Suspense fallback={null}>{tier >= 2 && <Effects />}</Suspense>
     </Canvas>
   )

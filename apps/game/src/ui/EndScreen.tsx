@@ -1,4 +1,5 @@
 import { formatNaira } from '@marivo/shared'
+import { WORLD } from '../app/flags'
 import { ME, useGame } from '../store/game'
 import { goHome, startMatch } from '../store/session'
 import { colorOf } from './names'
@@ -30,7 +31,7 @@ export function EndScreen() {
         </ol>
         <div className="row">
           <button type="button" className="btn" autoFocus onClick={startMatch}>Play again</button>
-          <button type="button" className="btn btn--plain" onClick={goHome}>Home</button>
+          <button type="button" className="btn btn--plain" onClick={goHome}>{WORLD ? 'World' : 'Home'}</button>
         </div>
       </section>
     </div>

@@ -1,4 +1,4 @@
-import type { Command, PlayerSetup } from '@marivo/shared'
+import type { Command, KnotKey, PlayerSetup } from '@marivo/shared'
 import { Director } from '../director/Director'
 import { LocalTransport, type MatchStart } from '../net/LocalTransport'
 import type { GameTransport } from '../net/transport'
@@ -63,6 +63,24 @@ export function act(command: MyCommand): void {
   // Rolling ahead of the animation would skip what is still being shown.
   if (command.type === 'ROLL' && useGame.getState().busy) return
   transport?.send({ ...command, playerId: ME } as Command)
+}
+
+/** Only on my turn, with nothing still playing. */
+const local = (): LocalTransport | null => {
+  const s = useGame.getState()
+  return transport instanceof LocalTransport && !s.busy && s.view?.turn.phase === 'awaitRoll' && s.view.turn.playerId === ME ? transport : null
+}
+/** Presenter tools. Each returns false when it is not my turn to roll. */
+export const demo = {
+  roll: (a: number, b: number): boolean => local()?.force(ME, [a, b]) ?? false,
+  /** Stands 3 spaces before it, then rolls 1 and 2. */
+  land: (tile: number): boolean => local()?.force(ME, [1, 2], (me) => void (me.tileIndex = (tile + 41) % 44)) ?? false,
+  key: (key: string): boolean => local()?.give(ME, key as KnotKey) ?? false,
+  /** All keys but the Venue, then a walk onto the Venue corner. */
+  win: (): boolean => local()?.force(ME, [1, 2], (me) => {
+    me.keys = ['spouse', 'ring', 'officiant', 'holyBook']
+    me.tileIndex = 8
+  }) ?? false,
 }
 
 export const skipReveal = (): void => director?.skip()

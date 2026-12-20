@@ -4,6 +4,7 @@ import type { Tile } from '@marivo/shared'
 import { Suspense } from 'react'
 import antonUrl from '../../../../fonts/Anton-Regular.ttf'
 import boldUrl from '../assets/quicksand-bold.ttf'
+import { NEW_BOARD } from '../app/flags'
 import { useGame } from '../store/game'
 import { INNER, POSES } from './layout'
 import { STAGE_COLOR, colorOfTile } from './tileAtlas'
@@ -20,7 +21,7 @@ export function Labels() {
     <Suspense fallback={null}>
       {SIDES.map(([stage, title], i) => (
         <group key={stage} rotation-y={(i * Math.PI) / 2}>
-          <Text font={antonUrl} fontSize={0.36} letterSpacing={0.03} color="#ffffff" position={[0, 0.02, INNER / 2 - 0.26]} rotation-x={-Math.PI / 2} outlineWidth={0.012} outlineColor={STAGE_COLOR[stage]}>
+          <Text font={antonUrl} fontSize={NEW_BOARD ? 0.25 : 0.36} letterSpacing={0.03} color="#ffffff" position={[0, 0.02, NEW_BOARD ? 4.57 : INNER / 2 - 0.26]} rotation-x={-Math.PI / 2} outlineWidth={0.012} outlineColor={STAGE_COLOR[stage]}>
             {title}
           </Text>
         </group>

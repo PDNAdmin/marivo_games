@@ -1,0 +1,272 @@
+{
+ "wedding_town": {
+  "triangles": 12660,
+  "budget": 15000,
+  "draw_calls": 21,
+  "bytes": 110844,
+  "materials": [
+   "emissive_ring",
+   "ceramic",
+   "gold",
+   "matte",
+   "woven",
+   "emissive_candle"
+  ],
+  "nodes": [
+   "glow_ring",
+   "guest_1",
+   "guest_1_gold",
+   "guest_2",
+   "guest_2_gold",
+   "guest_3",
+   "guest_3_gold",
+   "guest_4",
+   "guest_4_gold",
+   "guest_4_matte",
+   "guest_5",
+   "guest_5_gold",
+   "guest_6",
+   "guest_6_gold",
+   "umbrella_1",
+   "umbrella_2",
+   "votive_left",
+   "votive_right",
+   "wedding_town",
+   "wedding_town_gold",
+   "wedding_town_matte"
+  ]
+ },
+ "fountain": {
+  "triangles": 4492,
+  "budget": 6000,
+  "draw_calls": 3,
+  "bytes": 44104,
+  "materials": [
+   "ceramic",
+   "gold",
+   "matte"
+  ],
+  "nodes": [
+   "fountain",
+   "fountain_gold",
+   "fountain_matte"
+  ]
+ },
+ "board_ring": {
+  "triangles": 8792,
+  "budget": 25000,
+  "draw_calls": 55,
+  "bytes": 135264,
+  "materials": [
+   "ceramic",
+   "gold",
+   "matte",
+   "tile",
+   "emissive_zone_blue",
+   "emissive_zone_green",
+   "emissive_zone_orange",
+   "emissive_zone_pink"
+  ],
+  "nodes": [
+   "board_ring",
+   "board_ring_gold",
+   "deck_blessing",
+   "deck_blessing_gold",
+   "deck_blessing_matte",
+   "deck_wahala",
+   "deck_wahala_gold",
+   "zone_blue",
+   "zone_green",
+   "zone_orange",
+   "zone_pink"
+  ]
+ },
+ "wedding_town_lod": {
+  "triangles": 1884,
+  "budget": 2000,
+  "draw_calls": 4,
+  "bytes": 17196,
+  "materials": [
+   "emissive_ring",
+   "ceramic",
+   "gold",
+   "matte"
+  ],
+  "nodes": [
+   "glow_ring",
+   "wedding_town_lod",
+   "wedding_town_lod_gold",
+   "wedding_town_lod_matte"
+  ]
+ },
+ "planet_marivo": {
+  "triangles": 26750,
+  "budget": 33500,
+  "draw_calls": 11,
+  "bytes": 175596,
+  "materials": [
+   "ceramic",
+   "gold",
+   "matte",
+   "emissive_ring",
+   "atmosphere_placeholder",
+   "cloud",
+   "woven"
+  ],
+  "nodes": [
+   "anchor_couple_garden",
+   "anchor_fashion_market",
+   "anchor_friends_plaza",
+   "anchor_party_arena",
+   "anchor_quest_trail",
+   "anchor_stadium",
+   "town_body",
+   "town_body_gold",
+   "town_body_matte",
+   "town_glow_ring",
+   "anchor_wedding_town",
+   "atmosphere",
+   "clouds",
+   "ice",
+   "land",
+   "ocean",
+   "trees",
+   "trees_matte"
+  ]
+ },
+ "hedge_garden": {
+  "triangles": 5866,
+  "budget": 6000,
+  "draw_calls": 3,
+  "bytes": 51768,
+  "materials": [
+   "ceramic",
+   "gold",
+   "matte"
+  ],
+  "nodes": [
+   "hedge_garden",
+   "hedge_garden_gold",
+   "hedge_garden_matte"
+  ]
+ },
+ "party_stage": {
+  "triangles": 5260,
+  "budget": 6000,
+  "draw_calls": 4,
+  "bytes": 43704,
+  "materials": [
+   "emissive_bulbs",
+   "ceramic",
+   "gold"
+  ],
+  "nodes": [
+   "bulbs_1",
+   "bulbs_2",
+   "party_stage",
+   "party_stage_gold"
+  ]
+ },
+ "fabric_market": {
+  "triangles": 5970,
+  "budget": 6000,
+  "draw_calls": 4,
+  "bytes": 68540,
+  "materials": [
+   "woven",
+   "ceramic",
+   "gold"
+  ],
+  "nodes": [
+   "awning_1",
+   "awning_2",
+   "fabric_market",
+   "fabric_market_gold"
+  ]
+ },
+ "stadium": {
+  "triangles": 5878,
+  "budget": 6000,
+  "draw_calls": 3,
+  "bytes": 49036,
+  "materials": [
+   "ceramic",
+   "gold",
+   "matte"
+  ],
+  "nodes": [
+   "stadium",
+   "stadium_gold",
+   "stadium_matte"
+  ]
+ },
+ "quest_trail": {
+  "triangles": 5862,
+  "budget": 6000,
+  "draw_calls": 9,
+  "bytes": 53880,
+  "materials": [
+   "emissive_lantern",
+   "ceramic",
+   "gold",
+   "matte"
+  ],
+  "nodes": [
+   "lantern_1",
+   "lantern_2",
+   "lantern_3",
+   "lantern_4",
+   "lantern_5",
+   "lantern_6",
+   "quest_trail",
+   "quest_trail_gold",
+   "quest_trail_matte"
+  ]
+ },
+ "balloon": {
+  "triangles": 356,
+  "budget": 1500,
+  "draw_calls": 3,
+  "bytes": 6384,
+  "materials": [
+   "ceramic",
+   "gold",
+   "matte"
+  ],
+  "nodes": [
+   "balloon",
+   "balloon_gold",
+   "balloon_matte"
+  ]
+ },
+ "trophy": {
+  "triangles": 992,
+  "budget": 1500,
+  "draw_calls": 2,
+  "bytes": 7108,
+  "materials": [
+   "ceramic",
+   "gold"
+  ],
+  "nodes": [
+   "trophy",
+   "trophy_gold"
+  ]
+ },
+ "jollof_pot": {
+  "triangles": 1486,
+  "budget": 1500,
+  "draw_calls": 3,
+  "bytes": 12800,
+  "materials": [
+   "ceramic",
+   "gold",
+   "matte"
+  ],
+  "nodes": [
+   "jollof_pot",
+   "jollof_pot_gold",
+   "jollof_pot_matte"
+  ]
+ }
+}

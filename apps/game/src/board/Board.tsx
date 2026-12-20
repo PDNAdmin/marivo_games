@@ -58,7 +58,7 @@ function Deck({ url, count }: { url: string; count: 'blessing' | 'wahala' }) {
 }
 
 /** A soft pulse on the space the current player stands on. */
-function ActiveSpace() {
+export function ActiveSpace() {
   const ref = useRef<Mesh>(null)
   useFrame(({ clock }) => {
     const { view, motion } = useGame.getState()
