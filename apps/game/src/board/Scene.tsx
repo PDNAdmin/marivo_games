@@ -13,6 +13,7 @@ import { Labels } from './Labels'
 import { Lights } from './Lights'
 import { MomentProps } from './MomentProps'
 import { Particles } from './Particles'
+import { preloadFigurines, useFigurine } from './figurines'
 import { Piece } from './Piece'
 import { MAX_DPR, judge, useQuality } from './quality'
 import { Table } from './Table'
@@ -26,6 +27,8 @@ const Planet = lazy(() => import('../world/Planet').then((m) => ({ default: m.Pl
 
 /** The couple in the first beat of the show-reel. */
 function Couple() {
+  useFigurine(0)
+  useFigurine(1)
   const showing = useGame((s) => s.screen === 'begin' || (s.screen === 'reel' && s.beat === 0))
   if (!showing) return null
   return [0, 1].map((i) => <group key={i} position={[i ? 0.62 : -0.62, 1.05, 0.4]} scale={1.35}><Piece index={i} /></group>)
@@ -33,7 +36,10 @@ function Couple() {
 
 /** Tells the opening screens that everything on the board is loaded. */
 function Ready() {
-  useEffect(() => void useGame.setState({ ready: true }), [])
+  useEffect(() => {
+    useGame.setState({ ready: true })
+    preloadFigurines()
+  }, [])
   return null
 }
 
@@ -58,8 +64,10 @@ export function Scene() {
   const players = useGame((s) => s.view?.players)
   const tier = useQuality((s) => s.tier)
   const space = useGame((s) => inSpace(s.screen))
+  // The gallery covers the table and has its own small stage.
+  const still = useGame((s) => s.screen === 'pick' && !s.clouds)
   return (
-    <Canvas className="scene" shadows="percentage" dpr={[1, MAX_DPR[tier]]} onCreated={({ gl }) => {
+    <Canvas className="scene" frameloop={still ? 'never' : 'always'} shadows="percentage" dpr={[1, MAX_DPR[tier]]} onCreated={({ gl }) => {
       gl.toneMappingExposure = 1.1
       // The phone took the graphics memory back: carry on with the flat version.
       gl.domElement.addEventListener('webglcontextlost', () => useGame.setState({ flat: true }))

@@ -15,6 +15,13 @@ Card effects: `{"type":"cash","amount":50000}` (negative to pay), `collectEach` 
 
 **To give a space an effect:** change its `type`, for example `"type":"pay","amount":50000` or `"type":"collectEach","amount":10000`, add the printed `instruction`, then delete its `todo`.
 
+## Our own wording, to be approved
+| What | Where | Needed |
+|---|---|---|
+| Story captions | `apps/game/src/data/reel.json` | A cultural review |
+| One line for each space | `apps/game/src/data/moments.json` | A cultural review |
+| Names of the six locked places | `apps/game/src/data/world.json` | The owner's approval |
+
 ## Pictures on the spaces
 Names, order and printed instructions follow the printed board (`img/board.webp`); the rulebook does not list the spaces. Pictures come from the client's original files (`IMAN/EPS`) where they exist.
 

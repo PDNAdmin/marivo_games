@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { play } from '../audio/sound'
 import { loadProfile, saveProfile } from '../store/save'
 import { goHome, restartMatch } from '../store/session'
+import { Instead } from '../app/ErrorBoundary'
+import { useGame } from '../store/game'
 import { Figurine } from './Art'
 import { PIECES } from './names'
 import { SoundButton } from './SoundButton'
+
+const Turntable = lazy(() => import('./Turntable').then((m) => ({ default: m.Turntable })))
+const N = PIECES.length
 
 /** The showroom. Swipe or tap a figurine to bring it to the front. */
 export function PickScreen() {
@@ -12,6 +17,11 @@ export function PickScreen() {
   const { name, piece, bots } = profile
   const from = useRef<number | null>(null)
   const swiped = useRef(false)
+  const flat = useGame((s) => s.flat)
+  const [live, setLive] = useState(false)
+  const onLive = useCallback(() => setLive(true), [])
+  /** 0 is the front, 1 and 2 are to the right, -1 and -2 to the left, 3 is hidden. */
+  const place = (i: number) => ((i - piece + N + 2) % N) - 2
   useEffect(() => saveProfile(profile), [profile])
   const choose = (i: number) => {
     play('tap')
@@ -22,7 +32,7 @@ export function PickScreen() {
     <main className="gallery" style={{ '--c': PIECES[piece]!.color } as React.CSSProperties}>
       <header><button type="button" className="pillow" onClick={goHome}>Back</button><h1>Choose your piece</h1><SoundButton /></header>
       <div
-        className="show" role="radiogroup" aria-label="Pieces"
+        className={live && !flat ? 'show show--live' : 'show'} role="radiogroup" aria-label="Pieces"
         onPointerDown={(e) => { from.current = e.clientX; swiped.current = false }}
         onPointerUp={(e) => {
           const d = e.clientX - (from.current ?? e.clientX)
@@ -31,8 +41,7 @@ export function PickScreen() {
         }}
       >
         {PIECES.map((p, i) => {
-          // Places 0 (front), 1 and 2 (to the right) and -1 (to the left)
-          const at = ((i - piece + 5) % PIECES.length) - 1
+          const at = place(i)
           return (
             <button
               key={p.name} type="button" role="radio" aria-checked={i === piece} aria-label={p.name} className={`stand stand--${at}`}
@@ -42,6 +51,7 @@ export function PickScreen() {
             </button>
           )
         })}
+        {!flat && <Instead of={null}><Suspense fallback={null}><Turntable piece={piece} place={place} onLive={onLive} /></Suspense></Instead>}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); play('key'); restartMatch() }}>
         <h2 aria-live="polite">{PIECES[piece]!.name}</h2>

@@ -15,6 +15,7 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
   const ref = useRef<Group>(null)
   const body = useRef<Group>(null)
   const step = useRef(-1)
+  const heading = useRef<number | null>(null)
 
   useEffect(() => {
     tokenPositions.set(player.id, new Vector3())
@@ -29,6 +30,7 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
     let squash = 0
     let tilt = 0
     let big = 1
+    heading.current = null
     if (motion?.playerId === me.id) {
       const t = Math.max(0, (performance.now() - motion.startedAt) / motion.stepMs)
       const i = Math.min(Math.floor(t), motion.path.length - 1)
@@ -37,6 +39,7 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
       seatPosition(motion.path[i]!, seat, b)
       g.position.lerpVectors(a, b, f)
       g.position.y = Math.sin(f * Math.PI) * (motion.how === 'walk' ? 0.45 : 2.6)
+      if (a.distanceToSquared(b) > 0.01) heading.current = Math.atan2(b.x - a.x, b.z - a.z)
       // Flat on landing, tall in the air
       squash = Math.sin(f * Math.PI) * 0.12 - Math.max(0, 1 - f * 5) * 0.16
       if (step.current !== i) {
@@ -67,7 +70,7 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
 
   return (
     <group ref={ref}>
-      <group ref={body}><Piece index={Number(player.avatarId)} /></group>
+      <group ref={body}><Piece index={Number(player.avatarId)} heading={heading} /></group>
     </group>
   )
 }

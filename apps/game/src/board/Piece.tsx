@@ -1,9 +1,11 @@
 import { useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
-import { CanvasTexture, Color, PlaneGeometry, SRGBColorSpace, Vector3, type Group } from 'three'
-import figurinesUrl from '../assets/figurines.webp'
+import { Suspense, useMemo, useRef, type RefObject } from 'react'
+import { CanvasTexture, Color, MathUtils, PlaneGeometry, SRGBColorSpace, Vector3, type Group } from 'three'
+import figurinesUrl from '../assets/figurines3d.webp'
+import { Instead } from '../app/ErrorBoundary'
 import { PIECES } from '../ui/names'
+import { useFigurine } from './figurines'
 
 const HEIGHT = 1.75
 const here = new Vector3()
@@ -31,24 +33,47 @@ function blob(): CanvasTexture {
 }
 let shadow: CanvasTexture | null = null
 
-/**
- * One of the figurines: a picture that stands upright and turns to face the camera.
- * Anything that moves the piece (hops, bows) happens on the group around it.
- */
-export function Piece({ index }: { index: number }) {
+/** A picture of the figurine that faces the camera, until the model has loaded. */
+function Picture({ index }: { index: number }) {
   const turn = useRef<Group>(null)
   const map = useTexture(figurinesUrl, (t) => {
     t.colorSpace = SRGBColorSpace
     t.anisotropy = 8
   })
-  const under = useMemo(() => (shadow ??= blob()), [])
-  const piece = PIECES[index] ?? PIECES[0]!
-
   useFrame(({ camera }) => {
     const g = turn.current!
     g.getWorldPosition(here)
     g.rotation.y = Math.atan2(camera.position.x - here.x, camera.position.z - here.z)
   })
+  return (
+    <group ref={turn}>
+      <mesh geometry={shapes[index] ?? shapes[0]} renderOrder={3}>
+        <meshBasicMaterial map={map} color={BRIGHT} transparent alphaTest={0.3} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Three quarters to the camera at rest, so the face shows. It looks where it is going while it moves. */
+function Model({ index, heading }: { index: number; heading?: RefObject<number | null> }) {
+  const turn = useRef<Group>(null)
+  const started = useRef(false)
+  const model = useFigurine(index)
+  useFrame(({ camera }, delta) => {
+    const g = turn.current!
+    g.getWorldPosition(here)
+    const want = heading?.current ?? Math.atan2(camera.position.x - here.x, camera.position.z - here.z) - 0.42
+    const off = MathUtils.euclideanModulo(want - g.rotation.y + Math.PI, Math.PI * 2) - Math.PI
+    g.rotation.y += started.current ? off * (1 - Math.exp(-7 * Math.min(delta, 0.1))) : off
+    started.current = true
+  })
+  return <primitive ref={turn} object={model} />
+}
+
+/** One of the figurines. Anything that moves the piece (hops, bows) happens on the group around it. */
+export function Piece({ index, heading }: { index: number; heading?: RefObject<number | null> }) {
+  const under = useMemo(() => (shadow ??= blob()), [])
+  const piece = PIECES[index] ?? PIECES[0]!
 
   return (
     <>
@@ -57,15 +82,12 @@ export function Piece({ index }: { index: number }) {
         <meshBasicMaterial map={under} transparent depthWrite={false} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.016} renderOrder={2}>
-        <ringGeometry args={[0.33, 0.41, 48]} />
+        <ringGeometry args={[0.36, 0.45, 48]} />
         <meshBasicMaterial color={piece.color} transparent depthWrite={false} toneMapped={false} />
       </mesh>
-      {/* The picture is seen from slightly above, so its base sits a little in front. */}
-      <group ref={turn}>
-        <mesh geometry={shapes[index] ?? shapes[0]} position={[0, -0.07, 0.2]} castShadow renderOrder={3}>
-          <meshBasicMaterial map={map} color={BRIGHT} transparent alphaTest={0.3} />
-        </mesh>
-      </group>
+      <Instead of={<Picture index={index} />}>
+        <Suspense fallback={<Picture index={index} />}><Model index={index} heading={heading} /></Suspense>
+      </Instead>
     </>
   )
 }

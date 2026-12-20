@@ -60,19 +60,19 @@ export function CameraRig() {
       angle = 0
     } else if (screen === 'play' && view?.result) {
       // The winner's lap
-      radius = tall ? 11 : 8.5
+      radius = tall ? 12 : 10.5
       height = tall ? 5.4 : 4.4
       angle = r.angle + delta * 0.5
-      lookY = tall ? 0.4 : 1.4
+      lookY = tall ? 0.9 : 1.9
     } else if (screen === 'begin' || screen === 'reel') {
       if (r.beat !== beat) { r.beat = beat; r.at = clock.elapsedTime }
       const t = clock.elapsedTime - r.at
       const shot = screen === 'begin' ? 'couple' : reel.beats[beat]?.shot ?? 'rise'
       if (shot === 'couple') {
-        angle = -0.3 + Math.sin(t * 0.35) * 0.16
+        angle = 0.22 + Math.sin(t * 0.35) * 0.16
         radius = (tall ? 8.6 : 6.4) - Math.min(t, 6) * 0.12
         height = 3
-        lookY = tall ? 2.35 : 2.2
+        lookY = tall ? 2.35 : 2.75
       } else if (shot === 'rise') {
         angle = r.angle + delta * 0.3
         radius = 6

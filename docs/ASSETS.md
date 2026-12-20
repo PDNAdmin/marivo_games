@@ -31,8 +31,6 @@ Existing website assets, 17 Dec 2026. The website owns these files: import them 
 ## Missing
 - Blessing Time and Wedding Wahala card **fronts** (text and art).
 - A Spouse Secured picture. The site draws a plain heart in SVG.
-- All audio: no music or sound effects in the repo.
-- Any 3D models. Plan is procedural geometry first.
 - Clean art for Honeymoon spaces 34, 38, 40 and 42, which are pixelated in `board.webp`.
 
 ## Recoverable from git history
@@ -55,4 +53,9 @@ Four venue pictures may mean there are four Venue key cards. That is a guess: co
 | `wood.webp`, `wood-normal.webp` | Poly Haven, wood_table_001 | CC0 |
 | `figurines.webp` | `marivo-handoff/art/characters` (generated) | Confirm commercial terms with the generator |
 | `spaces.webp` | Client art in `IMAN/EPS` and the printed board | Client |
+| `models/*.glb` | Our Blender models, see `ASSET_REVIEW.md` | Ours |
+| Coast outlines inside `planet_marivo.glb` | Natural Earth 110m | Public domain |
+| `public/draco/` | Google Draco decoder, shipped with three.js | Apache 2.0 |
+| All sound and music | Made in code, `audio/sound.ts`. No recordings | Ours |
+| `figurines/*.glb`, `figurines3d.webp` | Light copies of `Figurines/`, and pictures of them for faces and the flat board | Confirm terms with the designer |
 | `quicksand-bold.ttf` | Quicksand, fixed at weight 700 | OFL |

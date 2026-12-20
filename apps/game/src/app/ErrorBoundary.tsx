@@ -44,3 +44,16 @@ export class SceneBoundary extends Component<{ children: ReactNode }, { failed: 
     return this.state.failed ? null : this.props.children
   }
 }
+
+/** Shows something simpler in place of one part that failed to load. */
+export class Instead extends Component<{ children: ReactNode; of: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  override render() {
+    return this.state.failed ? this.props.of : this.props.children
+  }
+}

@@ -9,9 +9,11 @@ State on 20 Dec 2026. Read after `CLAUDE.md`. This file holds what the other doc
 | T2 engine and tests | Done. Quick Match rules, 39 engine tests |
 | T3 phone-playable | Done |
 | T4 world and look | Done. Opening, wedding world, figurines, lighting, player rail |
-| T5 juice and audio | **Next.** No sound yet |
-| T6 reliability, devices, deploy, `?demo=1` panel | Not started. `?demo=1` only shows a Fast button so far |
-| T7 Lite fallback | Not started |
+| T5 juice and audio | Done |
+| T6 reliability, devices, deploy, `?demo=1` panel | Panel and recovery done. **Not deployed, not tried on a real phone** |
+| T7 Lite fallback | Done, `?lite=1` |
+
+The new world is behind `?world=1`. Next step, addresses and deploy command: `RESUME.md`.
 
 Work is on the branch `game/teaser`. The tag `demo-fallback` is the old M2 build. The game was merged into `main` in PR #1, so check that marivogames.com still looks right.
 
@@ -38,7 +40,7 @@ Node 22.12+, then `git checkout game/teaser`, `npm install`, `npm run dev:game`,
 `LocalTransport` runs the engine, `Director` plays its events in order and updates the view, then calls `transport.ready()`. Bots and the turn clock wait for that call. The UI reads only `useGame`'s `view`, which trails the engine on purpose, so results are never shown before their animation.
 
 ## How the world is built
-`worldModels.ts` builds each zone from simple shapes with `Kit` (`kit.ts`), which merges them into one mesh plus an outline. No model files are downloaded. Everything in the opening reads one clock in `opening.ts`.
+`worldModels.ts` builds each zone from simple shapes with `Kit` (`kit.ts`), which merges them into one mesh plus an outline. This is the earlier board. The new board (`?board=world`) uses the models in `assets/models`, built by `tools/blender`. Everything in the opening reads one clock in `opening.ts`.
 
 ## Traps
 - Textures from an SVG without a width and height fail in Chrome. Draw them to a canvas first (`Table.tsx`).

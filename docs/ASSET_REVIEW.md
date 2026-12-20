@@ -24,7 +24,7 @@ Reviewed 20 Dec 2026. "Before" is Codex's work, untouched in `marivo-world-image
 
 The draw calls above are for the files as exported. The game joins parts that share a surface: the 44 board tiles become 1 draw call, and the six locked landmarks become 3 to 5 together.
 
-**Budgets:** board 8,792 + town 12,660 + one landmark (up to 5,970) is about 27,500 triangles, well under the 120,000 limit. The pieces are pictures.
+**Budgets:** board 8,792 + town 12,660 + one landmark (up to 5,970) is about 27,500 triangles, well under the 120,000 limit.
 
 **Differences from the brief**
 - The board is in the game's own units (13.2 wide), so nothing has to be scaled.
@@ -33,4 +33,6 @@ The draw calls above are for the files as exported. The game joins parts that sh
 
 **Rebuild:** `blender -b --factory-startup -P apps/game/tools/blender/build.py -- wedding_town`. Build `wedding_town_lod planet_marivo` together, because the planet carries the small town.
 
-**3D figurines (`Figurines/`):** KEEP for after the presentation. They are 139,000 to 737,000 triangles and 8 to 18 MB each, far over a phone's budget, so the game uses the pictures.
+**3D figurines (`Figurines/`):** IN THE GAME, all six. `tools/figurines/make.mjs` makes light copies: 29,000 to 35,000 triangles and 263 to 640 KB each, from 139,000 to 737,000 triangles and 8 to 18 MB. Faces keep the most detail. The originals are untouched.
+
+With four pieces the scene is about 155,000 triangles, over the 120,000 in the brief. It still ran at about 60 frames a second in Chrome on this laptop. Not tried on a phone.

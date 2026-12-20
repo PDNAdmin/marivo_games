@@ -12,6 +12,8 @@ export function DemoPanel() {
   const [dice, setDice] = useState<[number, number]>([6, 5])
   const [note, setNote] = useState('')
   const tell = (done: boolean, text: string) => setNote(done ? text : 'Wait for your turn')
+  /** Out of the way, so the room sees the board. */
+  const play = (done: boolean) => (done ? (setNote(''), setOpen(false)) : tell(false, ''))
   if (!open) return <button type="button" className="pillow demo__open" onClick={() => setOpen(true)}>Demo</button>
   return (
     <section className="demo" aria-label="Presenter tools">
@@ -21,9 +23,9 @@ export function DemoPanel() {
             {[1, 2, 3, 4, 5, 6].map((n) => <option key={n}>{n}</option>)}
           </select>
         ))}
-        <button type="button" onClick={() => tell(demo.roll(...dice), `Rolled ${dice.join(' and ')}`)}>Roll these</button>
+        <button type="button" onClick={() => play(demo.roll(...dice))}>Roll these</button>
       </div>
-      <select aria-label="Land on a space" value="" onChange={(e) => tell(demo.land(Number(e.target.value)), 'On the way')}>
+      <select aria-label="Land on a space" value="" onChange={(e) => play(demo.land(Number(e.target.value)))}>
         <option value="" disabled>Land on…</option>
         {BOARD.map((t) => <option key={t.index} value={t.index}>{t.index} {t.label}</option>)}
       </select>
@@ -32,7 +34,7 @@ export function DemoPanel() {
         {KNOT_KEYS.map((k) => <option key={k} value={k}>{KEY_NAMES[k]}</option>)}
       </select>
       <div>
-        <button type="button" onClick={() => tell(demo.win(), 'Winning…')}>Win now</button>
+        <button type="button" onClick={() => play(demo.win())}>Win now</button>
         <button type="button" aria-pressed={speed === 4} onClick={() => useGame.setState({ speed: speed === 1 ? 4 : 1 })}>Fast</button>
         <button type="button" onClick={() => setOpen(false)}>Close</button>
       </div>
