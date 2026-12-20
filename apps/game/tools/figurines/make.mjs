@@ -15,6 +15,9 @@ const MOST = [
   [/^Braided/, 140], [/^Twist/, 125], [/^Coils/, 60], [/^(Pearl|Coral|Rosette$|Hair cuff|Brass)/, 56], [/^(Hem stitch|Belt stitch)/, 10], [/^Finger/, 100], [/^Collar/, 56], [/^Gele pleat/, 450], [/^(Clasp|Boutonniere|Lace|Draped satin|Gold)/, 110], [/^Catchlight/, 40], [/^(Ear|Ala|Nostril|Stud)/, 130], [/^Draped shoulder/, 600], [/embroidery|Pin tuck/, 160],
 ]
 const most = (name, textured) => MOST.find(([test]) => test.test(name))?.[1] ?? (textured ? 1200 : 210)
+/** `node make.mjs guests` makes tiny copies without the stand, for the crowd in the town. */
+const GUESTS = process.argv[2] === 'guests'
+const STAND = /^(Crown|Lower bead|Gold|Fillet|Foot|Inlay|Plinth|Base)$/
 await MeshoptSimplifier.ready
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.encoder': await draco3d.createEncoderModule(), 'draco3d.decoder': await draco3d.createDecoderModule() })
 const count = (d) => d.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + p.getIndices().getCount() / 3, 0)
@@ -25,21 +28,23 @@ for (const [name, file] of Object.entries(list)) {
   doc.setLogger({ debug() {}, info() {}, warn: console.warn, error: console.error })
   const before = count(doc)
   for (const node of doc.getRoot().listNodes()) {
+    const part = node.getName().replace(/[.\d]+$/, '')
+    if (GUESTS && (STAND.test(part) || /^(Lash|Catch|Nostril|Hem stitch|Belt stitch|Pin tuck|Gold thread|Amber)/.test(part))) { node.dispose(); continue }
     for (const p of node.getMesh()?.listPrimitives() ?? []) {
-      const ratio = most(node.getName().replace(/[.\d]+$/, ''), !!p.getMaterial()?.getBaseColorTexture()) / (p.getIndices().getCount() / 3)
+      const ratio = Math.max(8, most(part, !!p.getMaterial()?.getBaseColorTexture()) * (GUESTS ? 0.16 : 1)) / (p.getIndices().getCount() / 3)
       weldPrimitive(p)
-      if (ratio < 1) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: 0.06 })
+      if (ratio < 1) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: GUESTS ? 0.3 : 0.06 })
     }
   }
-  if (process.argv[2]) { const g = {}; for (const n of doc.getRoot().listNodes()) { const k = n.getName().replace(/[.\d]+$/, ''); g[k] = (g[k] ?? 0) + (n.getMesh()?.listPrimitives().reduce((t, p) => t + p.getIndices().getCount() / 3, 0) ?? 0) } console.log(Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 14).map((e) => e.join(' ')).join(', ')) }
   await doc.transform(flatten(), palette({ min: 2 }))
   for (const n of doc.getRoot().listNodes()) clearNodeTransform(n)
   await doc.transform(join(), weld())
   const scene = doc.getRoot().listScenes()[0]
   // Same size and footing as the old pictures: 1.75 tall, standing on y = 0.
-  const tall = Math.max(...scene.listChildren().flatMap((n) => n.getMesh()?.listPrimitives().map((p) => p.getAttribute('POSITION').getMax([])[1]) ?? []))
-  for (const n of scene.listChildren()) { n.setScale(n.getScale().map((v) => v * 1.75 / tall)); clearNodeTransform(n) }
-  await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [2048, 1024], quality: 78 }), prune(), draco())
-  await io.write(out + name + '.glb', doc)
-  console.log(name, before, '->', count(doc), 'draws', doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).length, Math.round(fs.statSync(out + name + '.glb').size / 1024) + ' KB')
+  const low = GUESTS ? Math.min(...scene.listChildren().flatMap((n) => n.getMesh()?.listPrimitives().map((p) => p.getAttribute('POSITION').getMin([])[1]) ?? [])) : 0
+  const tall = -low + Math.max(...scene.listChildren().flatMap((n) => n.getMesh()?.listPrimitives().map((p) => p.getAttribute('POSITION').getMax([])[1]) ?? []))
+  for (const n of scene.listChildren()) { n.setScale(n.getScale().map((v) => v * 1.75 / tall)); n.setTranslation([0, -low * 1.75 / tall, 0]); clearNodeTransform(n) }
+  await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: GUESTS ? [512, 256] : [2048, 1024], quality: 78 }), prune(), draco())
+  await io.write(out + (GUESTS ? 'guest_' : '') + name + '.glb', doc)
+  console.log(name, before, '->', count(doc), 'draws', doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).length, Math.round(fs.statSync(out + (GUESTS ? 'guest_' : '') + name + '.glb').size / 1024) + ' KB')
 }

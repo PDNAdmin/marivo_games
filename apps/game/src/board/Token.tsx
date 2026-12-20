@@ -50,11 +50,11 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
     } else if (view.result?.winnerId === me.id && !useGame.getState().busy) {
       // The winner dances on the stage in the middle.
       const t = clock.elapsedTime
-      a.set(0, 1.05 + Math.abs(Math.sin(t * 4.2)) * 0.4, 0.7)
+      a.set(0, 0.98 + Math.abs(Math.sin(t * 4.2)) * 0.22, 0.1)
       g.position.lerp(a, Math.min(1, delta * 4))
       tilt = Math.sin(t * 4.2) * 0.2
       squash = Math.sin(t * 8.4) * 0.06
-      big = 1.9
+      big = 1.2
     } else {
       step.current = -1
       seatPosition(me.tileIndex, seat, g.position)

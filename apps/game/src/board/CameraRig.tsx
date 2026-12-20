@@ -69,7 +69,7 @@ export function CameraRig() {
       const t = clock.elapsedTime - r.at
       const shot = screen === 'begin' ? 'couple' : reel.beats[beat]?.shot ?? 'rise'
       if (shot === 'couple') {
-        angle = 0.22 + Math.sin(t * 0.35) * 0.16
+        angle = 0.06 + Math.sin(t * 0.35) * 0.14
         radius = (tall ? 8.6 : 6.4) - Math.min(t, 6) * 0.12
         height = 3
         lookY = tall ? 2.35 : 2.75

@@ -1,7 +1,12 @@
 import { create } from 'zustand'
+import { useGame } from '../store/game'
+
+/** Licensed recordings. They are not in git: without them the sounds made in code below play instead. */
+const FILES = import.meta.glob<string>('../assets/audio/*.m4a', { eager: true, query: '?url', import: 'default' })
+const file = (name: string): string | undefined => FILES[`../assets/audio/${name}.m4a`]
 
 /**
- * Every sound is made here in code, so there is nothing to license or download.
+ * Sounds made in code, plus the recordings above.
  * It starts only after the first tap. If audio fails, the game plays on in silence.
  */
 const KEY = 'marivo.muted'
@@ -29,13 +34,72 @@ export function startAudio(): void {
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
       const data = noise.getChannelData(0)
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-      nextBeat = ctx.currentTime + 0.1
-      window.setInterval(schedule, 120)
-      document.addEventListener('visibilitychange', () => void (document.hidden ? ctx?.suspend() : ctx?.resume()))
+      for (const name of ['dice', 'cheer', 'sparkle', 'card', 'coins']) void load(name)
+      if (file('match')) startMusic()
+      else {
+        nextBeat = ctx.currentTime + 0.1
+        window.setInterval(schedule, 120)
+      }
+      document.addEventListener('visibilitychange', () => {
+        const now = song && songs[song]
+        if (document.hidden) { void ctx?.suspend(); now?.player.pause() } else { void ctx?.resume(); void now?.player.play().catch(() => undefined) }
+      })
     }
     void ctx.resume()
   } catch {
     ctx = null
+  }
+}
+
+const clips = new Map<string, AudioBuffer>()
+async function load(name: string): Promise<void> {
+  const url = file(name)
+  if (!url || !ctx) return
+  try {
+    clips.set(name, await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer()))
+  } catch { /* The sound made in code plays instead. */ }
+}
+/** True when the recording played. */
+function clip(name: string, vol = 1, rate = 1): boolean {
+  const buffer = clips.get(name)
+  if (!buffer || !ctx || !master) return false
+  const s = ctx.createBufferSource()
+  s.buffer = buffer
+  s.playbackRate.value = rate
+  const g = ctx.createGain()
+  g.gain.value = vol
+  s.connect(g).connect(master)
+  s.start()
+  return true
+}
+
+/** One song for the story and the planet, another for the match. They fade into each other. */
+const songs: Partial<Record<'title' | 'match', { player: HTMLAudioElement; gain: GainNode }>> = {}
+let song: 'title' | 'match' | null = null
+function startMusic(): void {
+  const choose = () => {
+    const { screen } = useGame.getState()
+    setSong(screen === 'play' ? 'match' : 'title')
+  }
+  choose()
+  useGame.subscribe(choose)
+}
+function setSong(next: 'title' | 'match'): void {
+  if (!ctx || !master || song === next) return
+  song = next
+  if (!songs[next]) {
+    const player = new Audio(file(next))
+    player.loop = true
+    const gain = ctx.createGain()
+    gain.gain.value = 0
+    ctx.createMediaElementSource(player).connect(gain).connect(master)
+    songs[next] = { player, gain }
+  }
+  for (const [name, s] of Object.entries(songs)) {
+    const on = name === next
+    if (on) void s.player.play().catch(() => { song = null })
+    else window.setTimeout(() => { if (song !== name) s.player.pause() }, 2500)
+    s.gain.gain.setTargetAtTime(on ? (next === 'match' ? 0.34 : 0.5) : 0, ctx.currentTime, 0.6)
   }
 }
 
@@ -90,6 +154,7 @@ const run = (notes: number[], gap: number, len: number, vol: number, type: Oscil
 const SOUNDS = {
   tap: () => tone({ f: 620, to: 880, len: 0.07, vol: 0.14, type: 'triangle' }),
   dice: (ms = 1300) => {
+    if (clip('dice', 1.1, Math.min(1.6, Math.max(0.9, 1900 / ms)))) return
     const s = ms / 1000
     for (const t of [0.12, 0.3, 0.42, 0.56, 0.66, 0.78, 0.86, 0.95, 1]) {
       hiss(t * s * 0.94, 0.035, 0.5 * (1.15 - t * 0.5), 2300 + Math.random() * 1400, 3)
@@ -100,14 +165,14 @@ const SOUNDS = {
   land: () => { tone({ f: 150, to: 62, len: 0.2, vol: 0.5 }); hiss(0, 0.12, 0.16, 500) },
   slam: () => { tone({ f: 110, to: 40, len: 0.4, vol: 0.75 }); hiss(0, 0.28, 0.3, 900, 0.7, 180) },
   whoosh: () => hiss(0, 0.8, 0.4, 260, 0.9, 1500),
-  coins: () => [0, 0.06, 0.13, 0.19, 0.27].forEach((at, i) => { tone({ f: 1850 + i * 190, at, len: 0.16, vol: 0.09, type: 'square' }); tone({ f: 3100 + i * 160, at, len: 0.1, vol: 0.05 }) }),
+  coins: () => clip('coins', 0.9) || [0, 0.06, 0.13, 0.19, 0.27].forEach((at, i) => { tone({ f: 1850 + i * 190, at, len: 0.16, vol: 0.09, type: 'square' }); tone({ f: 3100 + i * 160, at, len: 0.1, vol: 0.05 }) }),
   pay: () => [0, 0.07, 0.15].forEach((at, i) => tone({ f: 900 - i * 190, at, len: 0.15, vol: 0.14, type: 'triangle' })),
-  card: () => { hiss(0, 0.2, 0.36, 1600, 1.4, 4200); tone({ f: 420, to: 760, at: 0.05, len: 0.12, vol: 0.1, type: 'triangle' }) },
+  card: () => { if (clip('card', 1.2)) return; hiss(0, 0.2, 0.36, 1600, 1.4, 4200); tone({ f: 420, to: 760, at: 0.05, len: 0.12, vol: 0.1, type: 'triangle' }) },
   blessing: () => run([523, 659, 784, 1047, 1319], 0.08, 0.7, 0.15, 'sine'),
   wahala: () => { [196, 185, 139].forEach((f, i) => tone({ f, to: f * 0.94, at: i * 0.17, len: 0.4, vol: 0.2, type: 'sawtooth' })); tone({ f: 70, to: 42, len: 0.6, vol: 0.45 }) },
-  key: () => { run([523, 659, 784, 1047], 0.09, 0.5, 0.17); run([1047, 1319, 1568], 0.12, 1.1, 0.08, 'sine'); hiss(0.3, 0.9, 0.07, 6000, 0.8) },
+  key: () => { clip('sparkle', 0.8); run([523, 659, 784, 1047], 0.09, 0.5, 0.17); run([1047, 1319, 1568], 0.12, 1.1, 0.08, 'sine'); hiss(0.3, 0.9, 0.07, 6000, 0.8) },
   bells: () => [0, 0.34, 0.68, 1.02].forEach((at, i) => [1, 2.02, 2.98].forEach((m, k) => tone({ f: (i % 2 ? 659 : 784) * m, at, len: 1.1 / (k + 1), vol: 0.14 / (k + 1) }))),
-  win: () => { run([523, 523, 523, 698, 880, 784, 880, 1047], 0.15, 0.5, 0.2); run([262, 349, 440, 523], 0.3, 0.9, 0.14, 'sawtooth') },
+  win: () => { clip('cheer', 0.9); run([523, 523, 523, 698, 880, 784, 880, 1047], 0.15, 0.5, 0.2); run([262, 349, 440, 523], 0.3, 0.9, 0.14, 'sawtooth') },
   lose: () => run([392, 349, 311, 262], 0.2, 0.5, 0.16),
 } as const
 export type SoundName = keyof typeof SOUNDS

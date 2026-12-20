@@ -8,3 +8,6 @@ dist/
 
 # Client source files and untouched copies, kept on this computer only (the repo is public)
 _codex_originals/
+
+# Licensed Epidemic Sound files. The game uses its own made-in-code sounds when they are missing.
+apps/game/src/assets/audio/

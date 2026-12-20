@@ -8,12 +8,22 @@ import suit from '../assets/figurines/groom_suit.glb'
 import cobalt from '../assets/figurines/bride_cobalt.glb'
 import teal from '../assets/figurines/bride_teal.glb'
 import { DRACO } from './toy'
+import guestAgbada from '../assets/figurines/guest_groom_agbada.glb'
+import guestGele from '../assets/figurines/guest_bride_gele.glb'
+import guestVeil from '../assets/figurines/guest_bride_veil.glb'
+import guestSuit from '../assets/figurines/guest_groom_suit.glb'
+import guestCobalt from '../assets/figurines/guest_bride_cobalt.glb'
+import guestTeal from '../assets/figurines/guest_bride_teal.glb'
 
 /** Light copies of the designer's 3D figurines (tools/figurines/make.mjs), in the order of PIECES. 1.75 tall, facing +z. */
 const FILES = [agbada, gele, veil, suit, cobalt, teal]
 
-export function useFigurine(index: number): Group {
-  const { scene } = useGLTF(FILES[index] ?? FILES[0]!, DRACO)
+/** The same six, tiny and without their stands. */
+const GUESTS = [guestAgbada, guestGele, guestVeil, guestSuit, guestCobalt, guestTeal]
+
+export function useFigurine(index: number, guest = false): Group {
+  const files = guest ? GUESTS : FILES
+  const { scene } = useGLTF(files[index] ?? files[0]!, DRACO)
   return useMemo(() => {
     const copy = scene.clone()
     copy.traverse((o) => {

@@ -56,6 +56,7 @@ Four venue pictures may mean there are four Venue key cards. That is a guess: co
 | `models/*.glb` | Our Blender models, see `ASSET_REVIEW.md` | Ours |
 | Coast outlines inside `planet_marivo.glb` | Natural Earth 110m | Public domain |
 | `public/draco/` | Google Draco decoder, shipped with three.js | Apache 2.0 |
-| All sound and music | Made in code, `audio/sound.ts`. No recordings | Ours |
+| `audio/*.m4a`: "Inside" and "Feelin Em" (instrumental versions) by Teeklef, plus dice, coins, card, sparkle and crowd sounds | Epidemic Sound, downloaded through the owner's account 20 Dec 2026. Not in git | **Check that the plan covers use in an app or game before public launch** |
+| Other sounds | Made in code, `audio/sound.ts` | Ours |
 | `figurines/*.glb`, `figurines3d.webp` | Light copies of `Figurines/`, and pictures of them for faces and the flat board | Confirm terms with the designer |
 | `quicksand-bold.ttf` | Quicksand, fixed at weight 700 | OFL |

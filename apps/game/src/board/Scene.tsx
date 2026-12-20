@@ -1,5 +1,5 @@
 import { Environment, useTexture } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, lazy, useEffect } from 'react'
 import { EquirectangularReflectionMapping, SRGBColorSpace } from 'three'
 import backdropUrl from '../assets/backdrop.webp'
@@ -9,6 +9,7 @@ import { inSpace, useGame } from '../store/game'
 import { Board } from './Board'
 import { CameraRig } from './CameraRig'
 import { Dice } from './Dice'
+import { Glow } from './Glow'
 import { Labels } from './Labels'
 import { Lights } from './Lights'
 import { MomentProps } from './MomentProps'
@@ -31,7 +32,7 @@ function Couple() {
   useFigurine(1)
   const showing = useGame((s) => s.screen === 'begin' || (s.screen === 'reel' && s.beat === 0))
   if (!showing) return null
-  return [0, 1].map((i) => <group key={i} position={[i ? 0.62 : -0.62, 1.05, 0.4]} scale={1.35}><Piece index={i} /></group>)
+  return [0, 1].map((i) => <group key={i} position={[i ? 0.56 : -0.56, 0.98, 0]} scale={1.18}><Piece index={i} /></group>)
 }
 
 /** Tells the opening screens that everything on the board is loaded. */
@@ -49,6 +50,8 @@ function Room() {
     t.colorSpace = SRGBColorSpace
     t.mapping = EquirectangularReflectionMapping
   })
+  const scene = useThree((s) => s.scene)
+  useEffect(() => void (scene.backgroundIntensity = 0.62), [scene])
   return <primitive attach="background" object={map} />
 }
 
@@ -77,10 +80,11 @@ export function Scene() {
       <FrameJudge />
       <CameraRig />
       <Suspense fallback={null}>
-        <Environment files={roomUrl} environmentIntensity={0.42} environmentRotation={[0, 2.2, 0]} />
+        <Environment files={roomUrl} environmentIntensity={0.5} environmentRotation={[0, 2.2, 0]} />
         {space ? <color attach="background" args={['#12143f']} /> : <Room />}
         <group visible={!space}>
         <Table />
+        <Glow />
         {NEW_BOARD ? <RingBoard /> : <Board />}
         <Labels />
         {NEW_BOARD ? <Town /> : <World />}

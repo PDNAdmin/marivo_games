@@ -4,12 +4,12 @@ import { Color, type DirectionalLight, type HemisphereLight } from 'three'
 import { useGame } from '../store/game'
 import { useQuality } from './quality'
 
-/** Morning at the compound, noon at the ceremony, a party evening, and a sunset by the sea. */
+/** One golden evening, a little different on each side of the board. */
 const MOOD = [
-  { sun: '#FFE6C9', sky: '#FFE3F0', strength: 3.3 },
-  { sun: '#FFF9EA', sky: '#DDF2FF', strength: 3.2 },
-  { sun: '#FFD48A', sky: '#D9CBFF', strength: 2.9 },
-  { sun: '#FFC294', sky: '#FFD3B8', strength: 3.2 },
+  { sun: '#FFD09A', sky: '#F3C4E6', strength: 3.1 },
+  { sun: '#FFE0B4', sky: '#BFD4FF', strength: 3.1 },
+  { sun: '#FFBE74', sky: '#BBA6FF', strength: 3 },
+  { sun: '#FFAF7C', sky: '#FFB59E', strength: 3.1 },
 ].map((m) => ({ sun: new Color(m.sun), sky: new Color(m.sky), strength: m.strength }))
 
 export function Lights() {
@@ -32,6 +32,9 @@ export function Lights() {
   return (
     <>
       <hemisphereLight ref={sky} args={['#FFE3F0', '#8A5A48', 0.35]} />
+      {/* The arch and the lanterns light the middle */}
+      <pointLight position={[0, 2.6, 1.3]} intensity={16} distance={9} decay={1.7} color="#FFB458" />
+      <directionalLight position={[8, 5, -9]} intensity={1.1} color="#A78BFF" />
       <directionalLight
         key={shadowSize}
         ref={sun}

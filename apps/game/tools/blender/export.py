@@ -1,6 +1,6 @@
 import re
 names=['wedding_town','wedding_town_lod','board_ring','planet_marivo','fountain','hedge_garden','party_stage','fabric_market','stadium','quest_trail','balloon','trophy','jollof_pot']
-BUDGET={'wedding_town':15000,'wedding_town_lod':2000,'board_ring':25000,'planet_marivo':33500,'balloon':1500,'trophy':1500,'jollof_pot':1500}
+BUDGET={'wedding_town':60000,'wedding_town_lod':2000,'board_ring':25000,'planet_marivo':33500,'balloon':1500,'trophy':1500,'jollof_pot':1500}
 AO={'wedding_town':{'ao':.26},'wedding_town_lod':{'ao':.3},'planet_marivo':{'ao':0},'board_ring':{'ao':.5,'strength':.8}}
 def export(n):
  "Checks the meshes, writes the GLB and adds its real numbers to manifest.json."

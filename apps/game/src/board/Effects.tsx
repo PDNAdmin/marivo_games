@@ -8,10 +8,10 @@ import { ToneMappingMode } from 'postprocessing'
 export default function Effects() {
   return (
     <EffectComposer multisampling={0}>
-      <Bloom mipmapBlur intensity={0.35} luminanceThreshold={1.1} luminanceSmoothing={0.3} />
+      <Bloom mipmapBlur intensity={0.45} luminanceThreshold={1.1} luminanceSmoothing={0.3} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      <HueSaturation saturation={0.2} />
-      <BrightnessContrast brightness={-0.015} contrast={0.14} />
+      <HueSaturation saturation={0.12} />
+      <BrightnessContrast brightness={-0.015} contrast={0.07} />
       <Vignette offset={0.3} darkness={0.55} />
       <SMAA />
     </EffectComposer>

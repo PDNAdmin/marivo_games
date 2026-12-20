@@ -36,3 +36,5 @@ The draw calls above are for the files as exported. The game joins parts that sh
 **3D figurines (`Figurines/`):** IN THE GAME, all six. `tools/figurines/make.mjs` makes light copies: 29,000 to 35,000 triangles and 263 to 640 KB each, from 139,000 to 737,000 triangles and 8 to 18 MB. Faces keep the most detail. The originals are untouched.
 
 With four pieces the scene is about 155,000 triangles, over the 120,000 in the brief. It still ran at about 60 frames a second in Chrome on this laptop. Not tried on a phone.
+
+**20 Dec, second pass:** `wedding_town` was rebuilt after `03-wedding-town.png` at about 55,000 triangles, well over the first 15,000 budget, for the presentation. Its ten guests are tiny copies of the designer's figurines (about 4,000 triangles each, `make.mjs guests`).
