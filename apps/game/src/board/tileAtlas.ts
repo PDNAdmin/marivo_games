@@ -126,6 +126,47 @@ async function loadAtlas(): Promise<CanvasTexture> {
   return texture
 }
 
+const BAND: [Stage, string][] = [
+  ['introduction', 'INTRODUCTION & ENGAGEMENT'], ['ceremony', 'WEDDING CEREMONY'], ['reception', 'RECEPTION'], ['honeymoon', 'HONEYMOON'],
+]
+
+/** The middle of the board: cream, with the name of each stage along its side. */
+export function drawGround(): CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1024
+  const c = canvas.getContext('2d')!
+  c.fillStyle = '#F9F5E4'
+  c.fillRect(0, 0, 1024, 1024)
+  c.fillStyle = '#F0E6C4'
+  for (let x = 0; x < 16; x++) {
+    for (let y = 0; y < 16; y++) {
+      c.save()
+      c.translate(x * 64 + 32, y * 64 + 32)
+      c.rotate(Math.PI / 4)
+      c.fillRect(-9, -9, 18, 18)
+      c.restore()
+    }
+  }
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.font = '34px Anton'
+  c.translate(512, 512)
+  for (const [stage, title] of BAND) {
+    c.fillStyle = STAGE_COLOR[stage]
+    c.beginPath()
+    for (const [x, y] of [[-512, 512], [512, 512], [460, 460], [-460, 460]] as const) c.lineTo(x, y)
+    c.fill()
+    c.fillStyle = '#fff'
+    c.fillText(title, 0, 487)
+    // The next side in board order is to the right.
+    c.rotate(-Math.PI / 2)
+  }
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
+
 /** Shared by every mount. Read it with React's use(). */
 export const tileAtlas = loadAtlas()
 

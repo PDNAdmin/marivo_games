@@ -3,6 +3,9 @@ import { create } from 'zustand'
 
 export const ME: PlayerId = 'me'
 
+/** Presenter tools: add ?demo=1 to the address. */
+export const DEMO = new URLSearchParams(location.search).get('demo') === '1'
+
 export interface DiceThrow {
   a: number
   b: number
@@ -24,7 +27,7 @@ export type Reveal =
   | { type: 'key'; playerId: PlayerId; key: KnotKey }
 
 interface GameView {
-  screen: 'start' | 'play'
+  screen: 'intro' | 'home' | 'pick' | 'play'
   /** What the player sees now. It trails the engine while the director plays events. */
   view: Snapshot | null
   /** The director is still playing events, so nobody may act yet. */
@@ -38,10 +41,12 @@ interface GameView {
   cashFlash: Record<PlayerId, { delta: number; id: number }>
   speed: 1 | 4
   wholeBoard: boolean
+  /** The piece shown on the pick screen. */
+  picked: number
 }
 
-export const IDLE: Omit<GameView, 'speed' | 'wholeBoard'> = {
-  screen: 'start',
+export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'picked'> = {
+  screen: 'home',
   view: null,
   busy: false,
   message: '',
@@ -52,7 +57,7 @@ export const IDLE: Omit<GameView, 'speed' | 'wholeBoard'> = {
   cashFlash: {},
 }
 
-export const useGame = create<GameView>(() => ({ ...IDLE, speed: 1, wholeBoard: false }))
+export const useGame = create<GameView>(() => ({ ...IDLE, screen: 'intro', speed: 1, wholeBoard: false, picked: 0 }))
 
 export function patchPlayer(id: PlayerId, change: (p: PlayerState) => Partial<PlayerState>): void {
   useGame.setState(({ view }) =>

@@ -1,9 +1,12 @@
-import { apply, createGame, nextBotCommand, tickTimeouts, toSnapshot, type ApplyResult, type GameState } from '@marivo/engine'
+import { QUICK_MATCH, apply, createGame, nextBotCommand, tickTimeouts, toSnapshot, type ApplyResult, type GameState } from '@marivo/engine'
 import type { Command, GameEvent, PlayerSetup } from '@marivo/shared'
+import { saveMatch } from '../store/save'
 import type { Batch, GameTransport } from './transport'
 
 const BOT_PAUSE_MS = 350
 const TICK_MS = 250
+
+export type MatchStart = { setup: PlayerSetup[]; seed: number } | { saved: GameState }
 
 /** Runs the engine in this tab, with bots. Needs no network. */
 export class LocalTransport implements GameTransport {
@@ -16,16 +19,19 @@ export class LocalTransport implements GameTransport {
   /** The next prompt is new, so its clock starts when the player can see it. */
   private freshDeadline = false
 
-  constructor(
-    private readonly setup: PlayerSetup[],
-    private readonly seed: number,
-  ) {}
+  constructor(private readonly start: MatchStart) {}
 
   connect(onBatch: (batch: Batch) => void): void {
     this.onBatch = onBatch
     this.clock = window.setInterval(this.tick, TICK_MS)
     document.addEventListener('visibilitychange', this.onVisibility)
-    const { state, events } = createGame(this.setup, this.seed, { now: Date.now() })
+    if ('saved' in this.start) {
+      // Nothing to animate, so play goes straight on from the saved position.
+      this.freshDeadline = true
+      this.publish(this.start.saved, [])
+      return this.ready()
+    }
+    const { state, events } = createGame(this.start.setup, this.start.seed, { now: Date.now() }, QUICK_MATCH)
     this.publish(state, events)
   }
 
@@ -77,6 +83,7 @@ export class LocalTransport implements GameTransport {
   private publish(state: GameState, events: GameEvent[]): void {
     window.clearTimeout(this.botTimer)
     this.state = state
+    saveMatch(state)
     this.viewReady = false
     if (events.some((e) => e.type === 'TurnStarted' || e.type === 'ChoiceRequested' || e.type === 'VoteRequested')) {
       this.freshDeadline = true

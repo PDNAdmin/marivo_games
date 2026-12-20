@@ -1,6 +1,6 @@
 import { KNOT_KEYS } from '@marivo/shared'
 import { expect, test } from 'vitest'
-import { apply, createGame, nextBotCommand, toSnapshot, type GameState } from './index'
+import { QUICK_MATCH, apply, createGame, isPlayable, nextBotCommand, toSnapshot, type GameState } from './index'
 import { random } from './rng'
 
 // The engine is typed without DOM or Node globals; only this report needs one.
@@ -26,13 +26,16 @@ function checkInvariants(s: GameState): void {
   }
 }
 
-test(`${GAMES} bot games all finish with money and keys conserved`, () => {
+test.each([
+  { rules: 'rulebook', overrides: {}, most: 5 },
+  { rules: 'Quick Match', overrides: QUICK_MATCH, most: 4 },
+])(`${GAMES} $rules bot games all finish with money and keys conserved`, ({ overrides, most }) => {
   const rows: Record<string, { turns: number[]; keys: number }> = {}
 
   for (let seed = 0; seed < GAMES; seed++) {
-    const n = 2 + (seed % 4)
+    const n = 2 + (seed % (most - 1))
     const setup = Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Bot ${i}`, avatarId: 'a', isBot: true }))
-    const created = createGame(setup, seed, { now: 0 })
+    const created = createGame(setup, seed, { now: 0 }, overrides)
     let state = created.state
     let seq = created.events.length
     let turns = 0
@@ -48,6 +51,7 @@ test(`${GAMES} bot games all finish with money and keys conserved`, () => {
       for (const e of r.events) if (e.seq !== ++seq) throw new Error(`Seed ${seed}: event gap at ${e.seq}`)
       state = r.state
       checkInvariants(state)
+      if (!state.result && i % 50 === 0) expect(isPlayable(JSON.parse(JSON.stringify(state)))).toBe(true)
     }
 
     const row = (rows[`${n} players`] ??= { turns: [], keys: 0 })

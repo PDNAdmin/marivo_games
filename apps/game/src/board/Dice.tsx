@@ -2,9 +2,9 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { CanvasTexture, Euler, Quaternion, SRGBColorSpace, Vector3, type Group } from 'three'
 import { useGame, type DiceThrow } from '../store/game'
-import { tokenPositions } from './layout'
+import { DECKS, tokenPositions } from './layout'
 
-const SIZE = 0.72
+const SIZE = 0.66
 const HALF = Math.PI / 2
 const UP = new Vector3(0, 1, 0)
 
@@ -55,6 +55,17 @@ interface Throw {
   centre: Vector3
 }
 
+/** In front of the player, between the spaces and the island, and never on top of a card deck. */
+function landingSpot(from: Vector3): Vector3 {
+  let angle = Math.atan2(from.x, from.z)
+  for (const [x, z] of Object.values(DECKS)) {
+    const away = Math.atan2(Math.sin(angle - Math.atan2(x, z)), Math.cos(angle - Math.atan2(x, z)))
+    if (Math.abs(away) < 0.42) angle += (away < 0 ? -0.42 : 0.42) - away
+  }
+  const reach = 4.35 / Math.max(Math.abs(Math.sin(angle)), Math.abs(Math.cos(angle)))
+  return new Vector3(Math.sin(angle) * reach, SIZE / 2, Math.cos(angle) * reach)
+}
+
 /** The tumble is scripted to finish on the numbers the engine rolled. */
 export function Dice() {
   const faces = useMemo(() => FACE_ORDER.map(face), [])
@@ -70,8 +81,7 @@ export function Dice() {
       const from = tokenPositions.get(view?.turn.playerId ?? '') ?? new Vector3(0, 0, 4)
       current.current = {
         key: dice,
-        // On the stage band between the player and the card decks: the middle of the view.
-        centre: new Vector3(from.x * 0.7, SIZE / 2, from.z * 0.7),
+        centre: landingSpot(from),
         spin: [dice.a, dice.b].map((n) => ({
           axis: new Vector3(Math.random() - 0.5, (Math.random() - 0.5) * 0.4, Math.random() - 0.5).normalize(),
           turns: 2.5 + Math.random() * 1.5,

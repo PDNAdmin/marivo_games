@@ -13,6 +13,8 @@ interface TileBase {
   stage: Stage | null
   /** Verbatim from the printed board */
   instruction?: string
+  /** Set while the space's real effect is unconfirmed. */
+  todo?: string
 }
 
 export type Tile = TileBase &

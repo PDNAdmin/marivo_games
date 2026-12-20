@@ -1,0 +1,36 @@
+{
+  "blessing": [
+    {"text":"Your uncle abroad sends something small.","effect":{"type":"cash","amount":50000},"todo":"TODO real card"},
+    {"text":"Church members surprise you with a love offering.","effect":{"type":"cash","amount":40000},"todo":"TODO real card"},
+    {"text":"The caterer gives you a family discount.","effect":{"type":"cash","amount":20000},"todo":"TODO real card"},
+    {"text":"Your cousin DJs the party for free.","effect":{"type":"cash","amount":30000},"todo":"TODO real card"},
+    {"text":"Aso-ebi sold out. You made a profit!","effect":{"type":"cash","amount":35000},"todo":"TODO real card"},
+    {"text":"Your old school friends send a joint gift.","effect":{"type":"cash","amount":25000},"todo":"TODO real card"},
+    {"text":"The in-laws cover the drinks.","effect":{"type":"cash","amount":30000},"todo":"TODO real card"},
+    {"text":"Your boss gives you a wedding bonus.","effect":{"type":"cash","amount":45000},"todo":"TODO real card"},
+    {"text":"Grandma blesses you with an envelope.","effect":{"type":"cash","amount":15000},"todo":"TODO real card"},
+    {"text":"The hall refunds your deposit.","effect":{"type":"cash","amount":25000},"todo":"TODO real card"},
+    {"text":"Your savings club pays out this month.","effect":{"type":"cash","amount":40000},"todo":"TODO real card"},
+    {"text":"The photographer is a family friend. Money saved.","effect":{"type":"cash","amount":20000},"todo":"TODO real card"},
+    {"text":"Your first dance! Every player blesses you.","effect":{"type":"collectEach","amount":10000},"todo":"TODO real card"},
+    {"text":"Your age mates contribute for you.","effect":{"type":"collectEach","amount":5000},"todo":"TODO real card"},
+    {"text":"Everyone loves your pre-wedding photos. A sponsor pays you.","effect":{"type":"cash","amount":30000},"todo":"TODO real card"}
+  ],
+  "wahala": [
+    {"text":"The generator fails. Hire another one.","effect":{"type":"cash","amount":-60000},"todo":"TODO real card"},
+    {"text":"Uninvited guests finish the jollof. Order more.","effect":{"type":"cash","amount":-70000},"todo":"TODO real card"},
+    {"text":"The tailor ruined the aso-ebi. Sew again.","effect":{"type":"cash","amount":-50000},"todo":"TODO real card"},
+    {"text":"The cake falls on the way to the hall.","effect":{"type":"cash","amount":-45000},"todo":"TODO real card"},
+    {"text":"Area boys block the road. Settle them.","effect":{"type":"cash","amount":-20000},"todo":"TODO real card"},
+    {"text":"The bridal list grew overnight.","effect":{"type":"cash","amount":-80000},"todo":"TODO real card"},
+    {"text":"The decorator changes the price on the day.","effect":{"type":"cash","amount":-55000},"todo":"TODO real card"},
+    {"text":"The makeup artist is late. Pay for a new one.","effect":{"type":"cash","amount":-40000},"todo":"TODO real card"},
+    {"text":"The hall charges you for extra time.","effect":{"type":"cash","amount":-65000},"todo":"TODO real card"},
+    {"text":"You forgot the souvenirs. Rush to the market.","effect":{"type":"cash","amount":-35000},"todo":"TODO real card"},
+    {"text":"The live band wants a balance nobody told you about.","effect":{"type":"cash","amount":-75000},"todo":"TODO real card"},
+    {"text":"You promised every player transport money.","effect":{"type":"payEach","amount":10000},"todo":"TODO real card"},
+    {"text":"Heavy rain. The wedding is delayed.","effect":{"type":"skipTurn"},"todo":"TODO real card"},
+    {"text":"The officiant is stuck in Lagos traffic.","effect":{"type":"skipTurn"},"todo":"TODO real card"},
+    {"text":"Wrong date on the invitation. Start the planning again.","effect":{"type":"moveTo","tile":0},"todo":"TODO real card"}
+  ]
+}

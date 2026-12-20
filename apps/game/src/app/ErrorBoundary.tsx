@@ -1,0 +1,27 @@
+import { Component, type ReactNode } from 'react'
+import { clearMatch } from '../store/save'
+
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  private restart = () => {
+    // The saved match may be what broke, so it must not come back.
+    clearMatch()
+    location.reload()
+  }
+
+  override render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <main className="oops">
+        <h1>The party paused</h1>
+        <p>Something went wrong on our side. Restart to begin a fresh match.</p>
+        <button type="button" className="btn btn--lg" onClick={this.restart}>Restart</button>
+      </main>
+    )
+  }
+}

@@ -1,7 +1,7 @@
 import { KNOT_KEYS, formatNaira, type PlayerState } from '@marivo/shared'
 import { useEffect, useState } from 'react'
-import { ME, useGame } from '../store/game'
-import { act, quit } from '../store/session'
+import { DEMO, ME, useGame } from '../store/game'
+import { act, goHome, restartMatch } from '../store/session'
 import { EndScreen } from './EndScreen'
 import { KeyArt } from './KeyArt'
 import { colorOf, KEY_NAMES } from './names'
@@ -9,7 +9,7 @@ import { ChoicePrompt, RevealCard, VotePrompt } from './Prompts'
 
 export function Hud() {
   const { view, busy, message, detail, speed, wholeBoard } = useGame()
-  const [leaving, setLeaving] = useState(false)
+  const [menu, setMenu] = useState(false)
   const myRoll = !busy && view?.turn.phase === 'awaitRoll' && view.turn.playerId === ME
 
   useEffect(() => {
@@ -29,41 +29,43 @@ export function Hud() {
 
   return (
     <div className="hud">
-      <ul className="players" aria-label="Players">
-        {view.players.map((p) => <PlayerCard key={p.id} p={p} current={p.id === view.turn.playerId && !view.result} />)}
-      </ul>
-
-      <div className="tools">
-        <button type="button" aria-pressed={speed === 4} onClick={() => useGame.setState({ speed: speed === 1 ? 4 : 1 })}>Fast</button>
-        <button type="button" aria-pressed={wholeBoard} onClick={() => useGame.setState({ wholeBoard: !wholeBoard })}>Whole board</button>
-        <button type="button" onClick={() => setLeaving(true)}>Leave</button>
-      </div>
-
-      <div className="bottom">
+      <div className="top">
         <p className="say" role="status">
           <b>{message}</b>
           {detail && <span>{detail}</span>}
         </p>
+        <div className="tools">
+          {DEMO && <button type="button" aria-pressed={speed === 4} onClick={() => useGame.setState({ speed: speed === 1 ? 4 : 1 })}>Fast</button>}
+          <button type="button" aria-pressed={wholeBoard} onClick={() => useGame.setState({ wholeBoard: !wholeBoard })}>Whole board</button>
+          <button type="button" onClick={() => setMenu(true)}>Menu</button>
+        </div>
+      </div>
+
+      <div className="bottom">
         {!iAmOut && (
           <button type="button" className="btn btn--lg roll" disabled={!myRoll} onClick={() => act({ type: 'ROLL' })}>
             {myRoll && <Countdown deadline={view.turn.deadlineTs} />}
             Roll dice
           </button>
         )}
+        <ul className="players" aria-label="Players">
+          {view.players.map((p) => <PlayerCard key={p.id} p={p} current={p.id === view.turn.playerId && !view.result} />)}
+        </ul>
       </div>
 
       <RevealCard />
       <ChoicePrompt />
       <VotePrompt />
       {view.result && !busy && <EndScreen />}
-      {leaving && (
+      {menu && (
         <div className="veil">
-          <section className="sheet" role="dialog" aria-modal="true" aria-labelledby="leave-title">
-            <h2 id="leave-title">Leave this game?</h2>
-            <p>It can’t be continued later.</p>
+          <section className="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+            <h2 id="menu-title">Paused for a moment?</h2>
+            <p>If you go home, this match is saved and you can continue it.</p>
             <div className="row">
-              <button type="button" className="btn" autoFocus onClick={() => setLeaving(false)}>Keep playing</button>
-              <button type="button" className="btn btn--plain" onClick={quit}>Leave game</button>
+              <button type="button" className="btn" autoFocus onClick={() => setMenu(false)}>Keep playing</button>
+              <button type="button" className="btn btn--plain" onClick={() => { setMenu(false); restartMatch() }}>Restart match</button>
+              <button type="button" className="btn btn--plain" onClick={goHome}>Quit to home</button>
             </div>
           </section>
         </div>

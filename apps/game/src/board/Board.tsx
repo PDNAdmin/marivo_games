@@ -2,25 +2,17 @@ import { useTexture } from '@react-three/drei'
 import { use, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { SRGBColorSpace, type Mesh, type MeshBasicMaterial } from 'three'
-import boardUrl from '../../../../img/board.webp'
 import blessingUrl from '../../../../img/card-blessing.webp'
 import wahalaUrl from '../../../../img/card-wahala.webp'
 import { useGame } from '../store/game'
-import { BOARD_SIZE, CORNER, INNER, POSES } from './layout'
-import { tileAtlas, tileFaces } from './tileAtlas'
-
-/** The inside of the print, stage bands included, as a fraction of the picture. */
-const PRINT_INNER = 972 / 1400
+import { BOARD_SIZE, CORNER, DECKS, INNER, POSES } from './layout'
+import { drawGround, tileAtlas, tileFaces } from './tileAtlas'
 
 export function Board() {
   const atlas = use(tileAtlas)
   const faces = useMemo(tileFaces, [])
-  const print = useTexture(boardUrl, (t) => {
-    t.colorSpace = SRGBColorSpace
-    t.anisotropy = 8
-    t.repeat.setScalar(PRINT_INNER)
-    t.offset.setScalar((1 - PRINT_INNER) / 2)
-  })
+  // Drawn after the atlas, which loads the fonts.
+  const ground = useMemo(drawGround, [atlas])
 
   return (
     <group>
@@ -33,22 +25,23 @@ export function Board() {
       </mesh>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[INNER, INNER]} />
-        <meshStandardMaterial map={print} roughness={0.8} />
+        <meshStandardMaterial map={ground} roughness={0.8} />
       </mesh>
-      <Deck url={wahalaUrl} position={[2.3, 0, -2.86]} count="wahala" />
-      <Deck url={blessingUrl} position={[-2.29, 0, 2.85]} count="blessing" />
+      <Deck url={wahalaUrl} count="wahala" />
+      <Deck url={blessingUrl} count="blessing" />
       <ActiveSpace />
     </group>
   )
 }
 
-function Deck({ url, position, count }: { url: string; position: [number, number, number]; count: 'blessing' | 'wahala' }) {
-  const back = useTexture(url)
+function Deck({ url, count }: { url: string; count: 'blessing' | 'wahala' }) {
+  const [x, z] = DECKS[count]
+  const back = useTexture(url, (t) => void (t.colorSpace = SRGBColorSpace))
   const left = useGame((s) => s.view?.deckCounts[count] ?? 15)
   const height = 0.02 * Math.max(left, 1)
   return (
-    <mesh position={[position[0], height / 2, position[2]]} scale-y={height} rotation-y={Math.PI / 2} castShadow>
-      <boxGeometry args={[1.35, 1, 2.1]} />
+    <mesh position={[x, height / 2, z]} scale-y={height} rotation-y={Math.atan2(x, z) + Math.PI / 2} castShadow>
+      <boxGeometry args={[0.95, 1, 1.48]} />
       <meshStandardMaterial attach="material-0" color="#eee" />
       <meshStandardMaterial attach="material-1" color="#eee" />
       <meshStandardMaterial attach="material-2" map={back} />

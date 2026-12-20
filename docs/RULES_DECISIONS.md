@@ -2,10 +2,22 @@
 
 What the engine does where the rulebook or board is silent or unclear, as of M1 (17 Dec 2026). Values are in `packages/engine/src/config.ts` unless noted. Question numbers refer to `BOARD_NOTES.md`.
 
+## Quick Match (the teaser)
+Rulebook rules take about 130 to 300 rolls, far more than 5 to 8 minutes. `QUICK_MATCH` in `config.ts` changes these for the teaser only. **The owner should know about them.**
+
+| Change | Rulebook | Why |
+|---|---|---|
+| Walking past a key corner collects its key | Only landing on it | A lap is about 6 rolls, so landing on all three corners takes many laps |
+| Put a Ring on It (#18) gives the Ring key | Ring comes from the Blessing deck only | The space itself prints "Ring secured" |
+| 4 copies of every key | Not stated | Everyone can always still win |
+| Social spaces show their text with no vote | Players follow the instruction | Bots cannot take a selfie or say a prayer |
+
+500 bot games, median rolls: 53 with 2 players, 57 with 3, 63 with 4. At least 96% are won with 5 keys.
+
 ## Placeholders to replace
 | What | Now | Where |
 |---|---|---|
-| **All Blessing Time and Wedding Wahala text and amounts (Q1)** | 15 + 15 invented cards, each flagged `placeholder: true` | `cards.placeholder.ts` |
+| **All Blessing Time and Wedding Wahala text and amounts (Q1)** | 15 + 15 invented cards, each flagged `placeholder: true` | `cards.json` |
 | Card split (Q2) | 40 = 15 Blessing + 15 Wahala + 10 Knot Keys (guess) | same file, `keyCopies` |
 
 ## Needs a client answer

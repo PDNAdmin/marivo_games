@@ -4,7 +4,7 @@ import type {
 } from '@marivo/shared'
 import { KNOT_KEYS } from '@marivo/shared'
 import { BOARD, tileAt } from './board'
-import { BLESSING_CARDS, RING_CARD, SPOUSE_CARD, WAHALA_CARDS, cardById } from './cards.placeholder'
+import { BLESSING_CARDS, RING_CARD, SPOUSE_CARD, WAHALA_CARDS, cardById } from './cards'
 import { DEFAULT_CONFIG, type GameConfig } from './config'
 import { randomInt, rollDie, shuffle } from './rng'
 
@@ -171,6 +171,18 @@ export function toSnapshot(s: GameState): Snapshot {
   }
 }
 
+/** Whether a saved game still fits this build: its cards and spaces must all exist. */
+export function isPlayable(saved: unknown): saved is GameState {
+  try {
+    const s = saved as GameState
+    for (const pile of Object.values(s.decks)) for (const id of [...pile.draw, ...pile.discard]) cardById(id)
+    for (const p of s.players) tileAt(p.tileIndex)
+    return !s.result && s.config.turnSeconds > 0 && s.players.some((p) => p.id === s.turn.playerId)
+  } catch {
+    return false
+  }
+}
+
 // ---------- validation ----------
 
 function refuse(s: GameState, c: Command): string | null {
@@ -224,11 +236,30 @@ function roll(d: Draft, p: PlayerState, forced?: [number, number]): void {
 
   const from = p.tileIndex
   const path = Array.from({ length: a + b }, (_, i) => (from + i + 1) % BOARD.length)
-  p.tileIndex = path[path.length - 1]!
-  emit(d, { type: 'TokenMoved', playerId: p.id, from, to: p.tileIndex, path, how: 'walk' })
+  walk(d, p, path)
+  if (d.s.result) return
   if (path.includes(0)) receive(d, p, d.s.config.passStartCash, 'Passed START')
   land(d, p)
   finishIfResolved(d)
+}
+
+/** Walks to the end of the path, stopping to collect corner keys on the way if the config allows it. */
+function walk(d: Draft, p: PlayerState, path: number[]): void {
+  let leg: number[] = []
+  path.forEach((tileIndex, i) => {
+    if (d.s.result) return
+    leg.push(tileIndex)
+    const tile = tileAt(tileIndex)
+    const last = i === path.length - 1
+    const collects =
+      !last && d.s.config.passCornerAwardsKey && tile.type === 'key' &&
+      !p.keys.includes(tile.key) && d.s.bank.keys[tile.key] > 0
+    if (!last && !collects) return
+    emit(d, { type: 'TokenMoved', playerId: p.id, from: p.tileIndex, to: tileIndex, path: leg, how: 'walk' })
+    p.tileIndex = tileIndex
+    leg = []
+    if (collects) awardCornerKey(d, p, tile.key)
+  })
 }
 
 /** Ends the turn unless the space opened a choice or a vote, or the game is over. */
@@ -282,6 +313,7 @@ function land(d: Draft, p: PlayerState): void {
       setPhase(d, 'awaitChoice', d.s.config.turnSeconds)
       return emit(d, { type: 'ChoiceRequested', playerId: p.id, tileIndex: tile.index, amount: tile.amount })
     case 'challenge': {
+      if (!d.s.config.socialVotes) return
       const voters = active(d).filter((x) => tile.vote === 'pickPlayer' || x.id !== p.id).map((x) => x.id)
       d.s.vote = { tileIndex: tile.index, kind: tile.vote, voters, votes: {} }
       setPhase(d, 'awaitVote', d.s.config.voteSeconds)

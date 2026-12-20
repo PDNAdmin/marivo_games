@@ -1,92 +1,127 @@
-# MARIVO: Virtual World Game (Phase 1 prototype)
+# MARIVO Teaser: Presentation MVP
 
-Read this file first, every session. Keep it lean. Detail lives in `docs/ARCHITECTURE.md` and `docs/BUILD_PLAN.md`.
-The product name is **MARIVO** (never "Marivaux").
+Read this file first, every session. Keep it lean. The product name is **MARIVO** (never "Marivaux").
 
-**Resuming work? Read `docs/HANDOFF.md` next: current status, decisions and traps. Update it at the end of each milestone.**
+## What this is (and is not)
+- This is a **teaser for a presentation on Monday 21 Dec 2026**, not the product. Audience: the owner, Dr. Olufemi and Ebunoluwa Kolawole (Marivo Board Game Ltd). Built by Pishon Digital Network.
+- A separate slide deck will show the full feature roadmap. **The teaser deliberately shows only a polished slice.** Do NOT build, or hint at, anything outside "Teaser scope". Everything else is a locked "Coming soon" card.
+- It is **not** a full game and must not look like one that is nearly finished.
 
-## Mission and deadline
-- Build a **cinematic 3D virtual Nigerian-wedding world** wrapped around a **fully working online board game**.
-- **Client demo: Monday 21 Dec 2026.** Client: Dr. Olufemi and Ebunoluwa Kolawole (Marivo Board Game Ltd). Built by Pishon Digital Network.
-- Goal of the demo: they see the vision and say "yes, build it". It must look impressive, run without crashing, and play a complete game.
-- "GTA 6 kind of wow" means: cinematic camera, rich lighting, living scenery, juicy animation and sound. It does NOT mean open-world scale. Small world, high polish.
-- We have a **token budget**. See "Working agreements" below. Obey it.
+## Two goals (both mandatory)
+1. **WOW.** The look, camera, lighting, animation and sound must impress people in the first 10 seconds.
+2. **EVERYONE CAN PLAY.** Anyone opens a link on **their own phone**, taps Play, and plays a full match with **no install, no login, no errors, no dead ends**. Reliability beats extra features every time.
 
 ## Where truth lives (priority order)
-1. `docs/rulebook.md`: the physical rulebook. Authoritative for rules, board layout, cards, amounts.
-2. `docs/proposal.md`: the Phase 1 scope the client received (features and the 9 rulebook decisions).
-3. `docs/BOARD_NOTES.md`: text description of the board photo and other reference images (create once, see below).
-4. `reference/marivo-sim.html`: a throwaway 2D simulation. Its **tile layout, card text, fine amounts and economy are PLACEHOLDERS I invented**. Reuse only its logic patterns (turn flow, double-6 cap, key scarcity). Never treat its numbers as real.
-If sources conflict, the rulebook wins. Log every deviation in `docs/RULES_DECISIONS.md`.
+1. `docs/brief.md`: the owner's own brief (MARIVO Live: Play, Connect, World). Final. Save the owner's text there verbatim if missing.
+2. `docs/rulebook.md`: the physical rulebook. The digital game is a more updated version, so the brief wins where they differ. Use it for core mechanics.
+3. The existing website (this repo): brand tokens, logo SVGs, board and card images, the 16 named board spaces, the cultural glossary.
+4. `docs/BOARD_NOTES.md`: text description of the board and card photos (create once, see "First actions").
+5. `reference/marivo-sim.html`: a throwaway 2D simulation. Its tile layout, card text, amounts and economy are **placeholders**. It may be reused as a "Lite" fallback (see Reliability).
+6. `docs/ARCHITECTURE.md`, `docs/BUILD_PLAN.md`, `docs/WORLD_KIT.md`: the **full vision and production design, for later**. For the teaser, only build what this file's "Teaser scope" lists. This file overrides those docs.
+Log open questions and deviations in `docs/RULES_DECISIONS.md`.
 
-## First actions (before writing any game code)
-1. **Audit the existing repo** (this is the Marivo website, already pulled from GitHub). Check `package.json`, framework, build tool, folder layout, styling approach, brand colors and fonts, and existing assets. Write a short `docs/REPO_AUDIT.md`. **Do not restructure or break the website.**
-2. Add the game as a **new app/workspace** (default: `apps/game`) unless the audit shows a better fit. Reuse the website's brand tokens.
-3. If the rulebook is a PDF or image, convert it **once** to `docs/rulebook.md`. If it is not in the repo yet, ask the human to add it.
-4. View the board photo and any reference images **once**, write `docs/BOARD_NOTES.md` (tile order, colors, stage zones, corner tiles, motifs), then work from the text. Do not keep re-viewing images.
-5. Inventory existing assets into `docs/ASSETS.md` (path, type, use, license if known).
+## Existing work and environment (read this first)
+- A **previous Claude Code session already built an earlier game prototype**: the board and some automated gameplay. We are now in a **new environment**, so that code may or may not be here.
+- **Step 0: look for it** (game, board or engine folders, `git log`, recent files). If it is here, audit it into `docs/PRIOR_WORK.md`: what exists, how to run it, what works, what is broken, and which rules it encodes. **Continue from it. Do not rewrite from scratch.** Keep what is sound (board layout, turn loop, automation), refactor into the structure below only where needed, and re-verify its rules against `docs/rulebook.md`. Treat its card text, amounts and tile effects as unconfirmed.
+- If it is **not** here, ask the human to copy it in. Do not recreate it from memory.
+- Skip milestones the prior work already covers, and record which in `docs/PRIOR_WORK.md`. If it contains features outside "Teaser scope", leave them disabled or hidden; do not extend them.
+- Never delete prior work. Keep superseded code in git history or an `archive/` folder.
+- The proposal we sent is saved as `docs/proposal.md` (the "MARIVO Online Gaming Experience" Phase 1 scope PDF, dated 2 Nov 2026). See "After the presentation".
 
-## Product scope (Phase 1 per proposal)
-IN: dice, four stages (Introduction and Engagement, Wedding Ceremony, Reception, Honeymoon), Blessing Time and Wedding Wahala cards, 5 Knot Keys (Spouse, Ring, Venue, Officiant, Holy Book), automated Banker and referee (start funds ₦710,000), 2 to 4 players (room cap 6), private room with 6-char code and WhatsApp invite link, single-player vs AI, African-themed avatars, guest play then optional sign-up, autosave and reconnect, audio and win animations, physical-box QR bonus (mocked for demo).
-OUT (Phase 2/3, do not build): marketplace, likes, leaderboards, Party Mode, Couple Chemistry quiz, dream-wedding simulator, native apps, payments.
-Win: first to 5 Knot Keys, or last solvent player. No cash for passing START.
+## Cards and board content: NOT final yet
+- The real 40 cards (Knot Key, Blessing Time, Wedding Wahala) and the effects of the board spaces will be collected **on Mon 21 Dec by playtesting the physical game**. They do not exist in the repo yet.
+- Until then use **placeholder content**, each item marked `TODO real card` or `TODO real space effect`. Keep placeholder text generic and plausible, and never treat it as final.
+- Keep all content in data files (`cards.json`, `board.json`). Replacing placeholders with real content must need **zero code changes**.
+- Keep a short list of placeholders in `docs/PLACEHOLDERS.md` so we can swap them fast.
 
-## Rule defaults until the rulebook or client says otherwise
-| Topic | Default |
-|---|---|
-| Deck reshuffle | Discard reshuffles when draw pile empties. Held Spouse and Ring are excluded. |
-| Corner key scarcity | 2 copies per corner key per match. If exhausted, alternative cash reward. |
-| Trading | Stretch goal. Own turn only, key-for-key or key-for-cash. |
-| Bankruptcy | Instant elimination; keys return to bank. 30s liquidation window is TBD. |
-| Turn timer | 25s then auto-roll. Disconnect: 60s grace, then bot takeover. |
-| Double 6 | Roll again; third consecutive double 6 passes the turn. |
-| Challenge spaces | Majority vote. 2-player and solo: bots auto-vote, tie means skip. |
-| QR redemption | MOCKED. One code binds up to 3 accounts (placeholder). Client decision pending. |
-Every number above is a default. Put all tunables in `packages/engine/src/config.ts`.
+## First actions (before writing game code)
+1. **Audit this repo** (the existing Marivo website): framework, build tool, folders, styling, fonts, brand tokens, assets. Write `docs/REPO_AUDIT.md`. **Do not restructure or break the website.**
+2. Add the game as a **new app** (default `apps/game`) deployed as its own static site on Vercel. Reuse website brand tokens, logo SVGs and images, with the owner's permission.
+3. Convert the rulebook PDF **once** to `docs/rulebook.md`.
+4. View the board photo and any photos in `docs/reference/` **once**; write `docs/BOARD_NOTES.md` (tile order, the 16 named spaces by side, corners, motifs, and any card text that is actually readable). Then work from text.
+5. If card photos or a card list appear later in `docs/reference/`, read them once and update `cards.json`. Until then, follow "Cards and board content: NOT final yet". The owner knows his game, so never present invented card text as real.
 
-## Architecture in one paragraph
-Monorepo: `packages/engine` is a **pure TypeScript rules engine** (no DOM, no network, seedable RNG). It takes commands and returns state plus typed events. The **same engine** runs in the browser for offline solo/bots (`LocalTransport`) and on a Node **Colyseus** server for authoritative multiplayer (`ColyseusTransport`). The client is **Vite + React + TypeScript + react-three-fiber (three.js) + drei + zustand**. A **Director** consumes engine events and plays camera moves, animations, particles and audio. Details in `docs/ARCHITECTURE.md`.
+## Teaser scope (build ONLY this)
+1. **Opening:** the box opens and the miniature world unfolds (about 8 seconds, skippable).
+2. **Home screen:** MARIVO title, a big **Play** button, and locked "Coming soon" cards.
+3. **Piece pick:** choose a figurine and a name (4 to 6 African-themed pieces, one tap).
+4. **Quick Match:** you vs 1 to 3 bots, fully local, no server. Target **5 to 8 minutes** per match.
+5. **Full turn loop in 3D:** two dice, movement, the four stage zones, Blessing Time and Wedding Wahala cards, Knot Keys, automated Banker, bankruptcy, winner celebration, Play again.
+6. **Presenter tools:** `?demo=1` panel (force dice, jump to a zone, give a key, trigger win, fast mode). Hidden from normal users.
 
-## Non-negotiables
-- Runs in a mobile browser, no install. Must stay playable on a mid-range Android phone (quality tiers, see architecture).
-- **Server-authoritative**: clients send commands only; they never decide dice, cards or money.
-- **Demo must work offline**: solo vs bots needs no server and no network. Multiplayer is additive.
-- Engine stays DOM-free and fully unit-tested (Vitest). No game rule lives in a React component.
-- All money in integer naira. Format with one helper.
-- No secrets in the repo. Use `.env` and `.env.example`.
-- Procedural or CC0 assets first. Do not add large binary assets without telling the human the size and license.
+**Locked "Coming soon" cards** (non-functional; tapping shows a small "Coming soon" message; **never** a fake screen or a half-working button): Play with friends (private rooms), Couple Chemistry, Party Mode, Wardrobe and fashion packs, Leagues and tournaments, Wedding Quest, More cultural editions.
+
+**OUT, do not build:** multiplayer and servers, accounts, trading, outfits and wardrobe, venue or decor pickers, QR-box unlock, shop or marketplace, leaderboards, Connect games, payments, chat. If tempted to add a feature not listed here, **don't**.
+
+## Teaser rules (simplified, based on the rulebook)
+- 2 to 4 seats on a phone (you plus bots). Each starts with **₦710,000**. Highest two-dice total starts; play goes **anti-clockwise**. Move by the **total of both dice**. Several pieces may share a space.
+- Four stages = four board sides: Introduction and Engagement, Wedding Ceremony, Reception, Honeymoon.
+- Cards: Blessing Time and Wedding Wahala. Spouse Secured and Ring Secured are hidden in the Blessing Time deck. Venue, Officiant and Holy Book are awarded on their **corners**. **Win: collect all 5 Knot Keys.**
+- Double 6: roll again (third in a row passes the turn). No cash for passing START.
+- Out of money and unable to pay: eliminated (instant). Last player standing also wins.
+- Turn timer 25s then **auto-roll**. Bots play after a short delay. A match must never get stuck.
+- Excluded: trading, liquidation window, real-money contribution, betting.
+- All tunables in `packages/engine/src/config.ts`. Money in integer naira with one formatter.
+
+## Architecture for the teaser: client-only
+- `packages/engine`: **pure TypeScript** rules (no DOM, no network, seedable RNG). Commands in, state plus typed events out. Unit-tested with Vitest, including a **500-game bot simulation** proving every game ends and no state gets stuck.
+- `apps/game`: Vite + React + TypeScript + react-three-fiber + drei + zustand. A **Director** turns engine events into camera moves, animation, particles and audio.
+- Cards, board spaces and money amounts live in **data files** (`cards.json`, `board.json`), not in code.
+- **No server.** Static hosting only. Autosave to `localStorage` after every turn so a refresh resumes the match.
+- The production design (Colyseus multiplayer, accounts, database) is in `docs/ARCHITECTURE.md`. **Do not build it now.**
+
+## Reliability (goal 2): acceptance checklist
+- Opens from a plain URL on **iPhone Safari, Android Chrome and desktop Chrome**. No login, no install, no permissions prompt.
+- Works on a mid-range Android phone: automatic **quality tiers** (high, medium, low) from a quick frame-time probe; cap devicePixelRatio (1.5 medium, 1 low); bloom and shadows only on high; keep draw calls low with instancing.
+- **Small and fast:** aim for under about 5 MB initial download; lazy-load heavy assets after the home screen; show a loading screen with progress. Test on throttled mobile network.
+- **Audio never blocks play:** start sound only after the first tap; a mute toggle; the game is fully playable muted.
+- **Never stuck:** global error boundary with a friendly "Restart" button; a Restart and Quit button always reachable; turn timer auto-roll; autosave and resume.
+- **Graceful fallback:** if WebGL fails or the device is too slow, switch to a **Lite 2D mode** (restyle `reference/marivo-sim.html`) instead of showing an error. Do this last, if time allows.
+- Portrait-first layout with safe-area insets; large tap targets; no hover-only controls.
+- Zero console errors in a full match on all test devices.
+
+## Wow (goal 1): what to invest in
+- **Staging:** the board sits on a table like a real box game. Inside its centre is a **miniature Nigerian wedding world**. Low, close camera; pieces as figurines; a player rail at the bottom with name and cash; pill-shaped action buttons. A reference screenshot of another company's licensed game was used for staging inspiration **only**. Never copy its assets, tokens, HUD icons, wording or layout.
+- **Look:** playful, illustrated, toy-like, bold outlines, warm light (matches the logo and website). Zones: Introduction and Engagement = pink, Wedding Ceremony = blue, Reception = green, Honeymoon = orange, on a deep purple (#352665) interface. Verify against the repo audit.
+- **Set pieces from the 16 named spaces** (e.g. Dowry, Bridal Entry with Father, Zenche, Naija Jollof Rice Time, Cutting the Cake, DND: Just Married). Build only what is visible from the play camera; keep each zone small and polished. See `docs/WORLD_KIT.md` for ideas; do not build all of it.
+- **Juice:** dice tumble with a small camera shake, token hops with dust, card flip (gold sparkle for Blessing, red pulse for Wahala), key flies to the HUD with a burst and sound sting, winner confetti and camera orbit, lighting that shifts as you move between zones.
+- Lighting, camera and animation give more wow per hour than extra models. Use website assets, procedural shapes, and CC0 props only (confirm each license).
+
+## Culture and legal (non-negotiable)
+- The game blends **Yoruba, Igbo and Hausa** traditions (glossary also has Fulani and Islamic terms). Use the glossary for naming. Depict all cultures respectfully; no caricature. Ask the human when unsure.
+- **"First Dance: Naira Rain"**: show as stylised confetti or glowing blessing tokens. **Never** depict realistic naira notes or CBN branding being sprayed, and do not copy real banknote designs in the UI. Naira spraying is regulated in Nigeria.
+- No real brand logos, venue names, songs or artiste/MC likenesses without the owner's permission. No betting, no real-money pots, and nothing implying pay-to-win.
+- Guest play only; collect no personal data. The physical game is 14+.
 
 ## Working agreements (token discipline)
-- **One milestone per session.** Start with plan mode, state the plan in under 15 lines, then build. Run `/clear` between milestones.
-- **Commit after every milestone** with a clear message. The last commit must always be demoable.
-- Read only what you need. Never open `node_modules`, lockfiles, build output, or large binaries. Use grep/glob before reading whole files.
-- Do not re-read files you just wrote. Prefer targeted edits over rewriting files.
-- Verify with cheap checks: `vitest` for the engine, `tsc --noEmit`, and at most **two** browser screenshots per milestone.
+- **Milestone order:** T1 audit and scaffold; T2 engine and tests; T3 phone-playable graybox (**tag `demo-fallback`**); T4 world and look; T5 juice and audio; T6 reliability, devices, deploy and presenter panel; T7 Lite fallback if time allows. Each milestone ends **demoable and committed**. This order replaces the one in `docs/BUILD_PLAN.md`.
+- One milestone per session. Plan mode first, plan in under 15 lines, then build. `/clear` between milestones.
+- Read only what you need. Never open `node_modules`, lockfiles, build output or big binaries. Grep and glob before reading whole files. Don't re-read files you just wrote; prefer targeted edits.
+- Verify cheaply: `vitest`, `tsc --noEmit`, at most **two** browser screenshots per milestone.
 - Time-box polish: if a visual tweak takes more than two iterations, ship it and move on.
-- Do not generate speculative abstractions, docs nobody asked for, or extra features.
-- If something is ambiguous and it changes the design (board layout, card list, amounts), **ask the human**. Do not guess silently.
-- Keep replies short. Report: what changed, how to run it, what is next.
+- No speculative abstractions, extra docs or extra features. If an ambiguity changes the design, **ask the human**.
+- Keep replies short: what changed, how to run it, what is next.
 
 ## Commands
-- Install: `npm install` (from the repo root, Node 22.12+)
-- Dev (game): `npm run dev:game`, then http://localhost:5180 (add `-- -- --host` to test on a phone)
-- Dev (server): not built yet (M5)
-- Test engine: `npm run test:engine` (all packages: `npm test`)
-- Typecheck: `npm run typecheck`
+- Install: `npm install` (Node 22.12+)
+- Dev: `npm run dev:game`, then http://localhost:5180 (phone on the same Wi-Fi: `npm run dev:game -- -- --host`)
+- Test: `npm test` (engine only: `npm run test:engine`)  - Typecheck: `npm run typecheck`
 - Build: `npm run build:game` (output in `apps/game/dist`, try it with `npm run preview:game`). Never add a root script named `build`: Vercel would run it for the website.
+- Deploy: not set up yet (T6)
 
-## Visual direction
-Warm, celebratory Nigerian wedding: gold (#D9A521), deep green (#0B6B3A), terracotta (#B5482A), cream. Gele and aso-ebi patterns, string lights, tents and canopies, palm trees. Four stage zones with their own lighting: Introduction and Engagement at golden hour, Wedding Ceremony in bright daylight, Reception at night with bloom and party lights, Honeymoon at sunrise on a beach. Use website brand tokens where they exist.
+## Definition of done
+- Anyone can open the link on their phone and finish a Quick Match: opening, home, piece pick, match, winner, Play again.
+- Tested on at least one iPhone, one mid-range Android phone and desktop Chrome, with zero console errors and no stuck states.
+- Coming soon cards are visible, locked and honest.
+- `?demo=1` panel works on the presenter's laptop.
+- Deployed to a shareable URL; a rehearsed 5-minute script in `docs/DEMO_SCRIPT.md`.
 
-## Definition of done for Monday
-- Opening cinematic, then lobby, then a full game start to finish vs 3 bots in the 3D world, with a winner celebration.
-- Two browsers can join one private room by code and play (if milestone 5 lands; otherwise say so honestly in the demo).
-- `?demo=1` director panel works (force dice, jump stage, trigger win). Hidden from normal users.
-- Smooth on a laptop, acceptable on a phone. No console errors. Works offline in solo mode.
-- Deployed or runnable from one command, plus a rehearsed 5-minute demo script in `docs/DEMO_SCRIPT.md`.
+## After the presentation (NOT now)
+- The proposal PDF defines the **full Phase 1 build**. When the full build starts (after approval), include **everything in it**: private multiplayer rooms with a 6-character code and WhatsApp invite link (2 to 4 players, capacity up to 6; the owner's brief says 2 to 6), automated Banker and referee, solo mode vs AI, African-themed avatars and customization, guest entry with autosave and reconnect, audio and celebration polish, the physical-box QR bridge, and the nine rulebook decisions in the proposal.
+- The production design (Colyseus server, database, accounts) is in `docs/ARCHITECTURE.md`.
+- **Do not build any of this for the teaser.** But keep the engine pure and the content data-driven so adding it later is easy.
 
 ## Don'ts
 - Don't touch or restyle the existing website outside the new game app.
-- Don't implement marketplace, likes, payments, accounts beyond guest, or real QR issuance.
-- Don't trust `reference/marivo-sim.html` numbers. Don't call the product "Marivaux".
-- Don't claim something works unless you ran it.
+- Don't build anything outside Teaser scope. Don't expose unfinished features, ever.
+- Don't trust `reference/marivo-sim.html` numbers. Don't say "Marivaux". Don't claim something works unless you ran it.

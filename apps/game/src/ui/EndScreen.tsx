@@ -1,6 +1,6 @@
 import { formatNaira } from '@marivo/shared'
 import { ME, useGame } from '../store/game'
-import { quit, startSolo } from '../store/session'
+import { goHome, startMatch } from '../store/session'
 import { colorOf } from './names'
 
 export function EndScreen() {
@@ -29,8 +29,8 @@ export function EndScreen() {
           ))}
         </ol>
         <div className="row">
-          <button type="button" className="btn" autoFocus onClick={() => startSolo(view.players.length - 1)}>Play again</button>
-          <button type="button" className="btn btn--plain" onClick={quit}>Main menu</button>
+          <button type="button" className="btn" autoFocus onClick={startMatch}>Play again</button>
+          <button type="button" className="btn btn--plain" onClick={goHome}>Home</button>
         </div>
       </section>
     </div>

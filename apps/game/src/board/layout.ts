@@ -1,4 +1,5 @@
 import { BOARD } from '@marivo/engine'
+import type { Stage } from '@marivo/shared'
 import { Vector3 } from 'three'
 
 /** World units. Same proportions as the printed board: 10 spaces a side between square corners. */
@@ -6,6 +7,12 @@ export const CORNER = 1.6
 export const SPACE = 1
 export const INNER = 10
 export const BOARD_SIZE = INNER + CORNER * 2
+/** Radius of the wedding world in the middle. */
+export const ISLAND = 3.65
+/** In board order: bottom, right, top and left side. */
+export const STAGES: readonly Stage[] = ['introduction', 'ceremony', 'reception', 'honeymoon']
+/** The card decks lie near two corners of the middle, a little to one side to leave room for the dice. */
+export const DECKS = { blessing: [-3.12, 3.88], wahala: [3.12, -3.88] } as const
 const EDGE = INNER / 2 + CORNER / 2
 const PER_SIDE = 11
 

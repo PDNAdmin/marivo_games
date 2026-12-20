@@ -1,7 +1,7 @@
 import type { GameEvent, KnotKey, PlayerSetup } from '@marivo/shared'
 import { describe, expect, test } from 'vitest'
-import { BLESSING_CARDS, WAHALA_CARDS } from './cards.placeholder'
-import { BOARD, apply, createGame, tickTimeouts, toSnapshot, type ApplyResult, type GameConfig, type GameState } from './index'
+import { BLESSING_CARDS, WAHALA_CARDS } from './cards'
+import { BOARD, QUICK_MATCH, apply, createGame, isPlayable, tickTimeouts, toSnapshot, type ApplyResult, type GameConfig, type GameState } from './index'
 
 const seats = (n: number): PlayerSetup[] =>
   Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}`, avatarId: 'a', isBot: false }))
@@ -346,4 +346,40 @@ test('the snapshot hides deck order, the seed state and ballots', () => {
   const snap = toSnapshot(voted)
   expect(Object.keys(snap).sort()).toEqual(['bankKeys', 'choice', 'deckCounts', 'players', 'result', 'seq', 'turn', 'vote'])
   expect(Object.keys(snap.vote!).sort()).toEqual(['kind', 'tileIndex', 'waitingFor'])
+})
+
+describe('Quick Match', () => {
+  test('walking past a key corner collects its key, then the walk goes on', () => {
+    const s = game(3, QUICK_MATCH)
+    s.players[0]!.tileIndex = 9
+    const r = apply(s, { type: 'ROLL', playerId: 'p0' }, { now: 0, forceDice: [1, 3] })
+    expect(types(r.events).slice(0, 5)).toEqual(['DiceRolled', 'TokenMoved', 'KeyAwarded', 'TokenMoved', 'TileLanded'])
+    expect(r.state.players[0]).toMatchObject({ tileIndex: 13, keys: ['venue'] })
+    expect(r.state.bank.keys.venue).toBe(3)
+  })
+
+  test('winning on the way past a corner ends the game there', () => {
+    const s = game(3, QUICK_MATCH)
+    s.players[0]!.tileIndex = 9
+    s.players[0]!.keys = ['spouse', 'ring', 'officiant', 'holyBook']
+    const r = apply(s, { type: 'ROLL', playerId: 'p0' }, { now: 0, forceDice: [1, 3] })
+    expect(types(r.events).at(-1)).toBe('GameOver')
+    expect(r.state.players[0]!.tileIndex).toBe(11)
+  })
+
+  test('by the rulebook, walking past a corner gives nothing', () => {
+    const s = game()
+    s.players[0]!.tileIndex = 9
+    expect(apply(s, { type: 'ROLL', playerId: 'p0' }, { now: 0, forceDice: [1, 3] }).state.players[0]!.keys).toEqual([])
+  })
+
+  test('social spaces do not stop play for a vote', () => {
+    expect(landOn(game(3, QUICK_MATCH), 16).state.turn.phase).toBe('awaitRoll')
+  })
+
+  test('a save that does not fit this build is refused', () => {
+    const s = game(3, QUICK_MATCH)
+    expect(isPlayable(s)).toBe(true)
+    for (const bad of [null, {}, 'x', { ...s, decks: { blessing: { draw: ['gone'], discard: [] } } }]) expect(isPlayable(bad)).toBe(false)
+  })
 })

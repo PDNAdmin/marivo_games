@@ -3,18 +3,16 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Vector3, type Group } from 'three'
 import { useGame } from '../store/game'
-import { colorOf } from '../ui/names'
+import { pieceOf } from '../ui/names'
+import { Figurine } from './Figurine'
 import { seatPosition, tokenPositions } from './layout'
 
-const SKIN = ['#6B3F26', '#8A5433', '#5A331E', '#7A4A2B']
 const a = new Vector3()
 const b = new Vector3()
 
-/** A simple wedding guest: robe, head and a gele or cap. Proper avatars come in M6. */
 export function Token({ player, seat }: { player: PlayerState; seat: number }) {
   const ref = useRef<Group>(null)
-  const color = colorOf(player)
-  const gele = seat % 2 === 0
+  const { color, skin, look } = pieceOf(player)
 
   useEffect(() => {
     tokenPositions.set(player.id, new Vector3())
@@ -48,25 +46,7 @@ export function Token({ player, seat }: { player: PlayerState; seat: number }) {
 
   return (
     <group ref={ref}>
-      <mesh position-y={0.3} castShadow>
-        <cylinderGeometry args={[0.09, 0.21, 0.6, 20]} />
-        <meshStandardMaterial color={color} roughness={0.6} />
-      </mesh>
-      <mesh position-y={0.71} castShadow>
-        <sphereGeometry args={[0.14, 20, 16]} />
-        <meshStandardMaterial color={SKIN[seat % SKIN.length]} roughness={0.7} />
-      </mesh>
-      {gele ? (
-        <mesh position={[0, 0.83, -0.02]} rotation={[-0.35, 0, 0.12]} scale={[1.25, 0.7, 1]} castShadow>
-          <torusGeometry args={[0.12, 0.075, 10, 20]} />
-          <meshStandardMaterial color={color} roughness={0.35} metalness={0.2} />
-        </mesh>
-      ) : (
-        <mesh position={[0.02, 0.85, 0]} rotation-z={-0.18} castShadow>
-          <cylinderGeometry args={[0.12, 0.135, 0.13, 20]} />
-          <meshStandardMaterial color={color} roughness={0.5} />
-        </mesh>
-      )}
+      <Figurine color={color} skin={skin} look={look} />
     </group>
   )
 }

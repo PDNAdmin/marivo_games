@@ -6,9 +6,11 @@ import { KEY_NAMES } from '../ui/names'
 
 /** Milliseconds at normal speed. */
 const MS = {
-  turn: 350, dice: 1400, diceHold: 450, step: 190, jump: 900, land: 550, cash: 550, note: 1300,
-  myCard: 7000, botCard: 2600, myKey: 4000, botKey: 2400, vote: 1800, over: 900,
+  turn: 350, dice: 1300, diceHold: 400, step: 170, jump: 900, land: 550, cash: 550, note: 1200,
+  myCard: 6000, botCard: 2200, myKey: 3000, botKey: 1700, vote: 1800, over: 900,
 }
+/** Opponents' turns run this much quicker. Cards and keys keep their reading time. */
+const BOT_PACE = 1.5
 
 /** Plays engine events one after another, updating the view as each one is shown. */
 export class Director {
@@ -42,7 +44,12 @@ export class Director {
     for (let batch = this.queue.shift(); batch; batch = this.queue.shift()) {
       if (!useGame.getState().view) useGame.setState({ view: atStart(batch.snapshot) })
       for (const event of batch.events) {
-        await this.play(event)
+        try {
+          await this.play(event)
+        } catch (error) {
+          // A broken animation must never stop the match.
+          console.error(error)
+        }
         if (this.stopped) return
       }
       useGame.setState({ view: batch.snapshot })
@@ -52,21 +59,27 @@ export class Director {
     this.onIdle()
   }
 
-  private wait(ms: number): Promise<void> {
+  private pace(): number {
+    const { speed, view } = useGame.getState()
+    return view && view.turn.playerId !== ME ? speed * BOT_PACE : speed
+  }
+
+  private wait(ms: number, pace = this.pace()): Promise<void> {
     return new Promise((resolve) => {
       const done = () => {
         window.clearTimeout(timer)
         this.wake = null
         resolve()
       }
-      const timer = window.setTimeout(done, ms / useGame.getState().speed)
+      const timer = window.setTimeout(done, ms / pace)
       this.wake = done
     })
   }
 
   private async play(e: GameEvent): Promise<void> {
     const { speed, view } = useGame.getState()
-    const name = (id: string) => view?.players.find((p) => p.id === id)?.name ?? ''
+    const pace = this.pace()
+    const name = (id: string) => id === ME ? 'You' : view?.players.find((p) => p.id === id)?.name ?? ''
     const say = (message: string, detail = '') => useGame.setState({ message, detail })
 
     switch (e.type) {
@@ -85,14 +98,14 @@ export class Director {
         return this.wait(MS.note)
 
       case 'DiceRolled': {
-        useGame.setState({ dice: { a: e.a, b: e.b, startedAt: performance.now(), ms: MS.dice / speed } })
+        useGame.setState({ dice: { a: e.a, b: e.b, startedAt: performance.now(), ms: MS.dice / pace } })
         await this.wait(MS.dice)
         say(`${name(e.playerId)} rolled ${e.a + e.b}`)
         return this.wait(MS.diceHold)
       }
 
       case 'TokenMoved': {
-        const stepMs = (e.how === 'walk' ? MS.step : MS.jump) / speed
+        const stepMs = (e.how === 'walk' ? MS.step : MS.jump) / pace
         useGame.setState({
           motion: { playerId: e.playerId, from: e.from, path: e.path, how: e.how, startedAt: performance.now(), stepMs },
         })
@@ -111,13 +124,13 @@ export class Director {
         // A key card is shown by the KeyAwarded event that follows.
         if (e.card.effect.type === 'key') return
         useGame.setState({ reveal: { type: 'card', playerId: e.playerId, card: e.card } })
-        await this.wait(e.playerId === ME ? MS.myCard : MS.botCard)
+        await this.wait(e.playerId === ME ? MS.myCard : MS.botCard, speed)
         return useGame.setState({ reveal: null })
 
       case 'KeyAwarded':
         patchPlayer(e.playerId, (p) => ({ keys: [...p.keys, e.key] }))
         useGame.setState({ reveal: { type: 'key', playerId: e.playerId, key: e.key } })
-        await this.wait(e.playerId === ME ? MS.myKey : MS.botKey)
+        await this.wait(e.playerId === ME ? MS.myKey : MS.botKey, speed)
         return useGame.setState({ reveal: null })
 
       case 'CashChanged':
@@ -168,6 +181,8 @@ export class Director {
 
       case 'PlayerEliminated':
         patchPlayer(e.playerId, () => ({ status: 'out', keys: [], cash: 0 }))
+        // Nobody wants to watch the rest at full length.
+        if (e.playerId === ME) useGame.setState({ speed: 4 })
         say(e.playerId === ME ? 'You are out of the game' : `${name(e.playerId)} is out of the game`, e.reason === 'bankrupt' ? 'Out of money' : '')
         return this.wait(MS.note)
 
