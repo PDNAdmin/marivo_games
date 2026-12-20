@@ -10,7 +10,7 @@ State on 20 Dec 2026. Read after `CLAUDE.md`. This file holds what the other doc
 | T3 phone-playable | Done |
 | T4 world and look | Done. Opening, wedding world, figurines, lighting, player rail |
 | T5 juice and audio | Done |
-| T6 reliability, devices, deploy, `?demo=1` panel | Panel and recovery done. **Not deployed, not tried on a real phone** |
+| T6 reliability, devices, deploy, `?demo=1` panel | Panel and recovery done. Online, see `RESUME.md`. **Not tried on a real phone** |
 | T7 Lite fallback | Done, `?lite=1` |
 
 The new world is behind `?world=1`. Next step, addresses and deploy command: `RESUME.md`.

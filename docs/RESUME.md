@@ -1,10 +1,10 @@
 # Resume here
 
-State on 20 Dec 2026, branch `game/teaser`. Nothing is pushed or deployed.
+State on 20 Dec 2026, branch `game/teaser`. Nothing is pushed to GitHub. The game is online at https://marivo-play.vercel.app/?world=1 (Vercel project `marivo-play`, separate from the website).
 
 **Done:** all 3D models (phases A to D) and the planet, story, how-to, gallery, Moments, sound, presenter tools and flat fallback, wired behind `?world=1`.
 
-**Exact next step:** log in to Vercel and deploy (below), then play one match on a real iPhone and one on an Android phone.
+**Exact next step:** play one full match on a real iPhone and one on an Android phone, using the online link.
 
 ## Addresses
 | Add to the address | What you get |
@@ -16,14 +16,13 @@ State on 20 Dec 2026, branch `game/teaser`. Nothing is pushed or deployed.
 | `&demo=1` | Presenter tools |
 | `&lite=1` | Flat board, no 3D. Also used by itself if 3D fails |
 
-## Deploy
+## Put a new version online
 ```
 npm run build:game
 cd apps/game/dist
-npx vercel login
-npx vercel --prod
+npx vercel link --yes --project marivo-play
+npx vercel deploy --prod --yes
 ```
-Create a **new** project when asked (for example `marivo-play`). Do not link it to the website's project.
 
 ## Still to review
 - `fabric_market`: the cloth has stripes, not the printed patterns in the reference.
