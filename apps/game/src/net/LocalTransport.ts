@@ -3,7 +3,7 @@ import type { Command, GameEvent, KnotKey, PlayerId, PlayerSetup, PlayerState } 
 import { saveMatch } from '../store/save'
 import type { Batch, GameTransport } from './transport'
 
-const BOT_PAUSE_MS = 350
+const BOT_PAUSE_MS = 900
 const TICK_MS = 250
 
 export type MatchStart = { setup: PlayerSetup[]; seed: number } | { saved: GameState }
@@ -28,7 +28,9 @@ export class LocalTransport implements GameTransport {
     if ('saved' in this.start) {
       // Nothing to animate, so play goes straight on from the saved position.
       this.freshDeadline = true
-      this.publish(this.start.saved, [])
+      // Matches saved by an older version still gave keys for walking past a corner.
+      const { saved } = this.start
+      this.publish({ ...saved, config: { ...saved.config, passCornerAwardsKey: false } }, [])
       return this.ready()
     }
     const { state, events } = createGame(this.start.setup, this.start.seed, { now: Date.now() }, QUICK_MATCH)

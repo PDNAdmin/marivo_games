@@ -39,11 +39,11 @@ export function tilePose(index: number): TilePose {
 
 export const POSES = BOARD.map((t) => tilePose(t.index))
 
-/** Each seat has its own spot on a space, so tokens never overlap. */
-export function seatPosition(tile: number, seat: number, out = new Vector3()): Vector3 {
-  const { x, z, rotation } = POSES[tile]!
-  const dx = seat % 2 === 0 ? -0.25 : 0.25
-  const dz = 0.28 - Math.floor(seat / 2) * 0.5
+/** Alone, a piece stands in the middle of its space. Two stand one behind the other, more stand in pairs. */
+export function standPosition(tile: number, place: number, sharing: number, out = new Vector3()): Vector3 {
+  const { x, z, rotation, corner } = POSES[tile]!
+  const dx = sharing < 3 ? 0 : (place % 2 === 0 ? -1 : 1) * (corner ? 0.36 : 0.24)
+  const dz = sharing < 2 ? 0 : ((sharing < 3 ? place : Math.floor(place / 2)) === 0 ? 1 : -1) * 0.36
   const cos = Math.cos(rotation)
   const sin = Math.sin(rotation)
   return out.set(x + dx * cos + dz * sin, 0, z - dx * sin + dz * cos)

@@ -4,20 +4,18 @@ import type { Batch } from '../net/transport'
 import { play } from '../audio/sound'
 import { GOLDS, PARTY, burst, shake, fx } from '../board/fx'
 import { POSES } from '../board/layout'
+import { AIR } from '../board/pace'
 import { heroOf } from '../data/moments'
 import { ME, patchPlayer, patchView, useGame } from '../store/game'
 import { KEY_NAMES } from '../ui/names'
 
 /** Milliseconds at normal speed. */
 const MS = {
-  turn: 350, dice: 1700, diceHold: 1000, step: 280, jump: 950, land: 550, cash: 750, note: 1200,
-  moment: 2300, heroMoment: 3000, cardMoment: 1250,
-  myCard: 6000, botCard: 2200, myKey: 3600, botKey: 2000, keyFlight: 800, vote: 1800, over: 900,
+  turn: 1100, dice: 1700, diceHold: 1500, step: 520, jump: 1200, arrive: 800, land: 900, cash: 1700, note: 2200,
+  moment: 4200, heroMoment: 4600, cardMoment: 1700,
+  // Cards wait for a tap. This is only the longest they wait, so that a match never gets stuck.
+  card: 15000, key: 6000, keyFlight: 800, vote: 2400, over: 900,
 }
-/** Opponents' turns run this much quicker. Cards and keys keep their reading time. */
-const BOT_PACE = 2.2
-/** Opponents still walk slowly enough to count their steps. */
-const BOT_WALK = 1.5
 
 /** What the opponents say. They are people at a wedding, not machines. */
 type Mood = 'good' | 'bad' | 'key'
@@ -79,12 +77,8 @@ export class Director {
     this.onIdle()
   }
 
-  private pace(): number {
-    const { speed, view } = useGame.getState()
-    return view && view.turn.playerId !== ME ? speed * BOT_PACE : speed
-  }
-
-  private wait(ms: number, pace = this.pace()): Promise<void> {
+  /** Everyone's turn plays at the same speed, so opponents can be followed too. */
+  private wait(ms: number, pace: number = useGame.getState().speed): Promise<void> {
     return new Promise((resolve) => {
       const done = () => {
         window.clearTimeout(timer)
@@ -97,8 +91,7 @@ export class Director {
   }
 
   private async play(e: GameEvent): Promise<void> {
-    const { speed, view } = useGame.getState()
-    const pace = this.pace()
+    const { speed: pace, view } = useGame.getState()
     const name = (id: string) => id === ME ? 'You' : view?.players.find((p) => p.id === id)?.name ?? ''
     const say = (message: string, detail = '') => useGame.setState({ message, detail })
 
@@ -132,13 +125,21 @@ export class Director {
 
       case 'TokenMoved': {
         if (e.how === 'jump') play('whoosh')
-        const walk = Math.min(pace, speed * BOT_WALK)
-        const stepMs = (e.how === 'walk' ? MS.step : MS.jump) / walk
-        useGame.setState({
-          motion: { playerId: e.playerId, from: e.from, path: e.path, how: e.how, startedAt: performance.now(), stepMs },
-        })
-        await this.wait((e.how === 'walk' ? MS.step : MS.jump) * e.path.length, walk)
+        const ms = e.how === 'walk' ? MS.step : MS.jump
+        // One space at a time. The number goes up as the piece touches down, so it always matches the board.
+        for (const [step, tile] of e.path.entries()) {
+          useGame.setState({
+            motion: { playerId: e.playerId, from: e.from, path: e.path, step, how: e.how, startedAt: performance.now(), stepMs: ms / pace },
+          })
+          await this.wait(ms * AIR)
+          if (this.stopped) return
+          play('hop')
+          if (e.how === 'walk') useGame.setState({ count: { playerId: e.playerId, n: step + 1, of: e.path.length, tile } })
+          await this.wait(ms * (1 - AIR))
+          if (this.stopped) return
+        }
         patchPlayer(e.playerId, () => ({ tileIndex: e.to }))
+        if (e.how === 'walk') await this.wait(MS.arrive)
         return useGame.setState({ motion: null, count: null })
       }
 
@@ -170,7 +171,7 @@ export class Director {
           say(name(e.playerId), quip(name(e.playerId), bad ? 'bad' : 'good'))
         }
         useGame.setState({ reveal: { type: 'card', playerId: e.playerId, card: e.card } })
-        await this.wait(e.playerId === ME ? MS.myCard : MS.botCard, speed)
+        await this.wait(MS.card)
         return useGame.setState({ reveal: null })
 
       case 'KeyAwarded':
@@ -178,7 +179,7 @@ export class Director {
         burst(above(view?.players.find((p) => p.id === e.playerId)?.tileIndex ?? 0), GOLDS, 46, 1.4)
         if (e.playerId !== ME) say(name(e.playerId), quip(name(e.playerId), 'key'))
         useGame.setState({ reveal: { type: 'key', playerId: e.playerId, key: e.key } })
-        await this.wait(e.playerId === ME ? MS.myKey : MS.botKey, speed)
+        await this.wait(MS.key)
         if (this.stopped) return
         // It shows on the player's card as the flying key lands there.
         useGame.setState({ reveal: null })

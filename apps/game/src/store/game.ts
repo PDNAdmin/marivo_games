@@ -18,6 +18,8 @@ export interface Motion {
   playerId: PlayerId
   from: number
   path: number[]
+  /** Which space of the path the piece is hopping to now. */
+  step: number
   how: 'walk' | 'jump'
   startedAt: number
   stepMs: number
@@ -45,8 +47,8 @@ interface GameView {
   dice: DiceThrow | null
   /** The numbers just thrown, shown big once the dice stop. */
   rolled: { a: number; b: number; id: number } | null
-  /** Steps walked so far in this move, shown as the piece counts them out. */
-  count: { n: number; of: number } | null
+  /** Steps walked so far in this move, counted as the piece touches down on each space. */
+  count: { playerId: PlayerId; n: number; of: number; tile: number } | null
   motion: Motion | null
   reveal: Reveal | null
   moment: Moment | null

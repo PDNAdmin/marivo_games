@@ -33,7 +33,8 @@ export function RevealCard() {
           {card.placeholder && <em>Sample card</em>}
         </span>
       </span>
-      <span className="veil__hint">{name === 'You' ? '' : `${name} drew this. `}Tap to continue</span>
+      <span className="veil__hint">{reveal.playerId === ME ? 'You' : name} drew this card</span>
+      <span className="btn veil__go">Continue</span>
     </button>
   )
 }
@@ -55,6 +56,7 @@ function KeyReveal({ name, playerId, knot, held }: { name: string; playerId: str
       <span ref={medal} className="medal"><KeyArt name={knot} /></span>
       <b className="key__name">{KEY_NAMES[knot]} secured!</b>
       <span className="key__who">{name === 'You' ? 'You have' : `${name} has`} {left === 0 ? 'all five keys' : left === 1 ? 'one key to go' : `${left} keys to go`}</span>
+      <span className="btn veil__go">Continue</span>
     </button>
   )
 }

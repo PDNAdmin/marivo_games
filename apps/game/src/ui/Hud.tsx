@@ -1,3 +1,4 @@
+import { tileAt } from '@marivo/engine'
 import { KNOT_KEYS, formatNaira, type PlayerState } from '@marivo/shared'
 import { useEffect, useRef, useState } from 'react'
 import { CALM } from '../app/flags'
@@ -158,8 +159,13 @@ const Die = ({ n }: { n: number }) => (
 /** The steps, counted out loud on screen as the piece walks. */
 function Count() {
   const count = useGame((s) => s.count)
+  const name = useGame((s) => s.view?.players.find((p) => p.id === s.count?.playerId)?.name)
   if (!count) return null
-  return <p className="count-up" aria-live="polite"><b key={count.n}>{count.n}</b><span>of {count.of}</span></p>
+  return (
+    <p className="count-up" aria-live="polite">
+      <small>{name}</small><b key={count.n}>{count.n}</b><span>of {count.of}</span><em>{tileAt(count.tile).label}</em>
+    </p>
+  )
 }
 
 export function Countdown({ deadline }: { deadline: number }) {

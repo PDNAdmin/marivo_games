@@ -57,16 +57,16 @@ function Deck({ url, count }: { url: string; count: 'blessing' | 'wahala' }) {
   )
 }
 
-/** A soft pulse on the space the current player stands on. */
+/** A soft pulse on the space the current player stands on, or is walking to. */
 export function ActiveSpace() {
   const ref = useRef<Mesh>(null)
   useFrame(({ clock }) => {
     const { view, motion } = useGame.getState()
     const mesh = ref.current!
     const player = view?.players.find((p) => p.id === view.turn.playerId)
-    mesh.visible = !!player && !motion && !view?.result
+    mesh.visible = !!player && !view?.result
     if (!player) return
-    const pose = POSES[player.tileIndex]!
+    const pose = POSES[motion?.path.at(-1) ?? player.tileIndex]!
     mesh.position.set(pose.x, 0.006, pose.z)
     mesh.rotation.set(-Math.PI / 2, 0, pose.rotation)
     mesh.scale.set(pose.width - 0.08, CORNER - 0.08, 1)

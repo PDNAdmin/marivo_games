@@ -11,6 +11,7 @@ const NO_PICTURE = ['start', 'key', 'blessing', 'wahala']
 export function MomentCard() {
   const moment = useGame((s) => s.moment)
   const flat = useGame((s) => s.flat)
+  const name = useGame((s) => s.view?.players.find((p) => p.id === s.moment?.playerId)?.name)
   if (!moment) return null
   const tile = tileAt(moment.tile)
   const { line, slam } = momentOf(moment.tile)
@@ -23,6 +24,7 @@ export function MomentCard() {
     >
       <i className="moment__flash" />
       <span className="moment__box">
+        <small>{name} landed on</small>
         {!NO_PICTURE.includes(tile.type) && !hero && <SpaceArt tile={tile.index} />}
         <b>{slam ?? tile.label}</b>
         <span>{line}</span>

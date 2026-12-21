@@ -349,22 +349,23 @@ test('the snapshot hides deck order, the seed state and ballots', () => {
 })
 
 describe('Quick Match', () => {
-  test('walking past a key corner collects its key, then the walk goes on', () => {
+  test('only a roll that ends on a key corner wins its key', () => {
     const s = game(3, QUICK_MATCH)
     s.players[0]!.tileIndex = 9
-    const r = apply(s, { type: 'ROLL', playerId: 'p0' }, { now: 0, forceDice: [1, 3] })
-    expect(types(r.events).slice(0, 5)).toEqual(['DiceRolled', 'TokenMoved', 'KeyAwarded', 'TokenMoved', 'TileLanded'])
-    expect(r.state.players[0]).toMatchObject({ tileIndex: 13, keys: ['venue'] })
-    expect(r.state.bank.keys.venue).toBe(3)
+    const past = apply(s, { type: 'ROLL', playerId: 'p0' }, { now: 0, forceDice: [1, 3] })
+    expect(types(past.events).slice(0, 3)).toEqual(['DiceRolled', 'TokenMoved', 'TileLanded'])
+    expect(past.state.players[0]).toMatchObject({ tileIndex: 13, keys: [] })
+    const on = apply(s, { type: 'ROLL', playerId: 'p0' }, { now: 0, forceDice: [1, 1] })
+    expect(on.state.players[0]).toMatchObject({ tileIndex: 11, keys: ['venue'] })
   })
 
-  test('winning on the way past a corner ends the game there', () => {
+  test('the walk is one move whose steps are the total of the dice', () => {
     const s = game(3, QUICK_MATCH)
     s.players[0]!.tileIndex = 9
-    s.players[0]!.keys = ['spouse', 'ring', 'officiant', 'holyBook']
-    const r = apply(s, { type: 'ROLL', playerId: 'p0' }, { now: 0, forceDice: [1, 3] })
-    expect(types(r.events).at(-1)).toBe('GameOver')
-    expect(r.state.players[0]!.tileIndex).toBe(11)
+    const r = apply(s, { type: 'ROLL', playerId: 'p0' }, { now: 0, forceDice: [6, 5] })
+    const walks = r.events.filter((e) => e.type === 'TokenMoved' && e.how === 'walk')
+    expect(walks).toHaveLength(1)
+    expect(walks[0]).toMatchObject({ path: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] })
   })
 
   test('by the rulebook, walking past a corner gives nothing', () => {

@@ -15,7 +15,7 @@ export function FlatBoard() {
         <img src={boardUrl} alt="The MARIVO board" />
         {screen === 'play' && view?.players.map((p, i) => {
           if (p.status !== 'active') return null
-          const pose = POSES[motion?.playerId === p.id ? motion.path.at(-1)! : p.tileIndex]!
+          const pose = POSES[motion?.playerId === p.id ? motion.path[motion.step]! : p.tileIndex]!
           return (
             <span key={p.id} className="flat__token" style={{ left: part(pose.x + (i % 2 ? 0.25 : -0.25)), top: part(pose.z + (i > 1 ? 0.3 : -0.2)), '--c': colorOf(p) } as React.CSSProperties}>
               <Figurine index={Number(p.avatarId)} face />

@@ -36,12 +36,12 @@ const CARDS: { title: string; text: ReactNode; art: ReactNode }[] = [
   },
   {
     title: 'Win 5 Knot Keys',
-    text: 'Venue, Holy Book and Officiant are on the corners: pass or land on one to collect it. Land on Put a Ring on It for the Ring. The Spouse is hidden in the Blessing Time cards.',
+    text: 'Venue, Holy Book and Officiant are on the corners. Your roll must end exactly on the corner to win its key: walking past does not count. Land on Put a Ring on It for the Ring. The Spouse is hidden in the Blessing Time cards.',
     art: <span className="five">{(['spouse', 'ring', 'venue', 'officiant', 'holyBook'] as const).map((k) => <KeyArt key={k} name={k} />)}</span>,
   },
   {
     title: 'Blessing or Wahala?',
-    text: 'Land on a card space and draw. Blessing Time (green) brings gifts, and maybe a key. Wedding Wahala (red) brings trouble.',
+    text: 'End your roll on a card space and draw. Blessing Time (green) brings gifts, and maybe a key. Wedding Wahala (red) brings trouble.',
     art: <span className="guide__cards"><img src={blessingUrl} alt="Blessing Time" /><img src={wahalaUrl} alt="Wedding Wahala" /></span>,
   },
   {
@@ -56,7 +56,7 @@ const CARDS: { title: string; text: ReactNode; art: ReactNode }[] = [
   },
   {
     title: 'How to win',
-    text: `Everyone starts with ${formatNaira(DEFAULT_CONFIG.startingCash)}. Be first to all 5 Knot Keys, or the last player with money left. A match takes about 7 minutes.`,
+    text: `Everyone starts with ${formatNaira(DEFAULT_CONFIG.startingCash)}. Be first to all 5 Knot Keys, or the last player with money left. Your match is saved, so you can stop and come back.`,
     art: <span className="five">{(['spouse', 'ring', 'venue', 'officiant', 'holyBook'] as const).map((k) => <KeyArt key={k} name={k} />)}</span>,
   },
 ]

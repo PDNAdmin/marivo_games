@@ -3,16 +3,16 @@
 What the engine does where the rulebook or board is silent or unclear, as of M1 (17 Dec 2026). Values are in `packages/engine/src/config.ts` unless noted. Question numbers refer to `BOARD_NOTES.md`.
 
 ## Quick Match (the teaser)
-Rulebook rules take about 130 to 300 rolls, far more than 5 to 8 minutes. `QUICK_MATCH` in `config.ts` changes these for the teaser only. **The owner should know about them.**
+`QUICK_MATCH` in `config.ts` changes these for the teaser only. **The owner should know about them.**
 
 | Change | Rulebook | Why |
 |---|---|---|
-| Walking past a key corner collects its key | Only landing on it | A lap is about 6 rolls, so landing on all three corners takes many laps |
+| *(Removed 21 Dec 2026)* Walking past a key corner no longer collects its key | Only landing on it | Now the same as the rulebook, at the presenter's request |
 | Put a Ring on It (#18) gives the Ring key | Ring comes from the Blessing deck only | The space itself prints "Ring secured" |
 | 4 copies of every key | Not stated | Everyone can always still win |
 | Social spaces show their text with no vote | Players follow the instruction | Bots cannot take a selfie or say a prayer |
 
-500 bot games, median rolls: 53 with 2 players, 57 with 3, 63 with 4. At least 96% are won with 5 keys.
+300 bot games, median rolls with landing only: 115 with 2 players, 172 with 3, 215 with 4. Won with 5 keys: 43%, 58%, 76%; the rest by the others running out of money. (With walking past: 45, 55 and 62 rolls.) **This is far longer than the 5 to 8 minute target**: open question, for example first to 3 keys.
 
 ## Placeholders to replace
 | What | Now | Where |

@@ -51,9 +51,9 @@ export const DEFAULT_CONFIG: GameConfig = {
   doubleSixLimit: 3,
 }
 
-/** The teaser's 5 to 8 minute match. Reasons and measurements: docs/RULES_DECISIONS.md */
+/** The teaser's match. Reasons and measurements: docs/RULES_DECISIONS.md */
 export const QUICK_MATCH: Partial<GameConfig> = {
-  passCornerAwardsKey: true,
+  passCornerAwardsKey: false,
   socialVotes: false,
   ringSpaceAwardsRing: true,
   keyCopies: { spouse: 4, ring: 4, venue: 4, officiant: 4, holyBook: 4 },
