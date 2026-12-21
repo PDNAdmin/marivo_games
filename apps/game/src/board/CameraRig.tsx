@@ -1,14 +1,15 @@
-import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 import reel from '../data/reel.json'
 import { inSpace, useGame } from '../store/game'
 import { planet } from '../world/globe'
 import { fx } from './fx'
+import { look, resetLook } from './look'
 import { tokenPositions } from './layout'
 import { OPENING, during, opening, smooth } from './opening'
 
-const { damp, euclideanModulo } = MathUtils
+const { clamp, damp, euclideanModulo } = MathUtils
 const SIDE: Record<string, number> = { introduction: 0, ceremony: 1, reception: 2, honeymoon: 3 }
 /** Camera distance from the globe in space. */
 let orbit = 90
@@ -18,11 +19,13 @@ let orbit = 90
  * keeps the camera outside the board when play jumps from one side to the other.
  */
 export function CameraRig() {
+  useHandOnCamera()
   const rig = useRef({ angle: 0.5, radius: 20, height: 14, look: new Vector3(), pivot: 0, space: false, beat: -1, at: 0 })
 
   useFrame(({ camera, size, clock }, delta) => {
     const r = rig.current
-    const { screen, view, wholeBoard, beat, district, moment } = useGame.getState()
+    const { screen, view, camView, beat, district, moment } = useGame.getState()
+    const wholeBoard = camView === 'board'
     const tall = size.width < size.height
     if (inSpace(screen)) {
       if (!r.space) { r.space = true; orbit = tall ? 95 : 70; planet.dive = 0; planet.diving = false }
@@ -95,7 +98,33 @@ export function CameraRig() {
       lookY = 1.5
     }
 
-    if (screen === 'play' && fx.dice && performance.now() < fx.diceUntil && !wholeBoard) {
+    const dt = Math.min(delta, 0.1)
+    const rolling = !!fx.dice && performance.now() < fx.diceUntil
+    if (screen === 'play' && view && !view.result) {
+      if (camView === 'seat') {
+        // Low on the player's own side of the table, looking across the whole board
+        angle = 0
+        radius = tall ? 17 : 12.5
+        height = tall ? 8.5 : 5.6
+        lookX = 0
+        lookY = 0
+        lookZ = tall ? 0.6 : 1.2
+        pivot = 0
+      }
+      // The player's own turn, tilt and zoom on top of the chosen view. In Follow it eases back after a while.
+      if (camView === 'follow' && performance.now() - look.touched > 4000) {
+        look.yaw = damp(look.yaw, 0, 1.5, dt)
+        look.tilt = damp(look.tilt, 1, 1.5, dt)
+        look.zoom = damp(look.zoom, 1, 1.5, dt)
+      }
+      if (!rolling && !(moment && camView === 'follow')) {
+        angle += look.yaw
+        radius *= look.zoom
+        height = Math.max(1.2, height * look.tilt * look.zoom)
+      }
+    }
+
+    if (screen === 'play' && rolling && fx.dice) {
       // Down to the dice while they roll, so everyone sees what came up
       const d = Math.hypot(fx.dice.x, fx.dice.z) || 1
       angle = Math.atan2(fx.dice.x, fx.dice.z)
@@ -110,7 +139,6 @@ export function CameraRig() {
       radius *= 0.74
       height *= 0.8
     }
-    const dt = Math.min(delta, 0.1)
     if (r.space || (screen === 'begin' && clock.elapsedTime < 1)) {
       // Straight to the new shot: clouds cover the cut.
       r.angle = angle; r.radius = radius * 1.5; r.height = height * 2.2; r.look.set(lookX, lookY, lookZ)
@@ -154,4 +182,76 @@ export function CameraRig() {
     }
   })
   return null
+}
+
+/** Drag on the board to turn and tilt the camera, pinch or scroll to zoom, double-tap for Follow again. */
+function useHandOnCamera() {
+  const el = useThree((s) => s.gl.domElement)
+  useEffect(() => {
+    const live = () => {
+      const s = useGame.getState()
+      return s.screen === 'play' && !!s.view && !s.view.result
+    }
+    const pts = new Map<number, { x: number; y: number }>()
+    let moved = false
+    const spread = () => {
+      const [a, b] = [...pts.values()]
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
+    }
+    const down = (e: PointerEvent) => {
+      if (!live()) return
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (pts.size === 1) moved = false
+    }
+    const move = (e: PointerEvent) => {
+      const p = pts.get(e.pointerId)
+      if (!p || !live()) return
+      if (pts.size >= 2) {
+        const before = spread()
+        p.x = e.clientX
+        p.y = e.clientY
+        const after = spread()
+        if (before > 0 && after > 0) look.zoom = clamp(look.zoom * (before / after), 0.55, 1.7)
+        moved = true
+        look.touched = performance.now()
+        return
+      }
+      const dx = e.clientX - p.x
+      const dy = e.clientY - p.y
+      // A small wobble is still a tap.
+      if (!moved && Math.hypot(dx, dy) < 6) return
+      moved = true
+      look.yaw -= (dx / el.clientWidth) * 3
+      look.tilt = clamp(look.tilt + (dy / el.clientHeight) * 1.6, 0.45, 2)
+      look.touched = performance.now()
+      p.x = e.clientX
+      p.y = e.clientY
+    }
+    const up = (e: PointerEvent) => { pts.delete(e.pointerId) }
+    const wheel = (e: WheelEvent) => {
+      if (!live()) return
+      e.preventDefault()
+      look.zoom = clamp(look.zoom * Math.exp(e.deltaY * 0.0012), 0.55, 1.7)
+      look.touched = performance.now()
+    }
+    const twice = () => {
+      if (!live()) return
+      resetLook()
+      useGame.setState({ camView: 'follow' })
+    }
+    el.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    el.addEventListener('wheel', wheel, { passive: false })
+    el.addEventListener('dblclick', twice)
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      el.removeEventListener('wheel', wheel)
+      el.removeEventListener('dblclick', twice)
+    }
+  }, [el])
 }

@@ -1,6 +1,7 @@
 import { DEMO, NO_3D, WORLD } from '../app/flags'
 import type { Card, KnotKey, PlayerId, PlayerState, Snapshot } from '@marivo/shared'
 import { create } from 'zustand'
+import type { CamView } from '../board/look'
 
 export const ME: PlayerId = 'me'
 
@@ -52,7 +53,8 @@ interface GameView {
   /** Last cash change per player, for the HUD. The id restarts the animation. */
   cashFlash: Record<PlayerId, { delta: number; id: number }>
   speed: 1 | 4
-  wholeBoard: boolean
+  /** The board camera the player chose. */
+  camView: CamView
   /** The current beat of the show-reel. */
   beat: number
   /** Index of the district in focus on the planet. */
@@ -71,7 +73,7 @@ interface GameView {
   flat: boolean
 }
 
-export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'beat' | 'district' | 'clouds' | 'ready' | 'loaded' | 'planet' | 'flat' | 'welcome'> = {
+export const IDLE: Omit<GameView, 'speed' | 'camView' | 'beat' | 'district' | 'clouds' | 'ready' | 'loaded' | 'planet' | 'flat' | 'welcome'> = {
   screen: WORLD ? 'world' : 'home',
   view: null,
   busy: false,
@@ -86,7 +88,7 @@ export const IDLE: Omit<GameView, 'speed' | 'wholeBoard' | 'beat' | 'district' |
   count: null,
 }
 
-export const useGame = create<GameView>(() => ({ ...IDLE, screen: WORLD ? 'begin' : 'intro', speed: 1, wholeBoard: false, beat: 0, district: null, clouds: 'off', ready: NO_3D, loaded: 0, planet: NO_3D, flat: NO_3D, welcome: false }))
+export const useGame = create<GameView>(() => ({ ...IDLE, screen: WORLD ? 'begin' : 'intro', speed: 1, camView: 'follow', beat: 0, district: null, clouds: 'off', ready: NO_3D, loaded: 0, planet: NO_3D, flat: NO_3D, welcome: false }))
 
 export function patchPlayer(id: PlayerId, change: (p: PlayerState) => Partial<PlayerState>): void {
   useGame.setState(({ view }) =>

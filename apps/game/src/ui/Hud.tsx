@@ -2,6 +2,7 @@ import { KNOT_KEYS, formatNaira, type PlayerState } from '@marivo/shared'
 import { useEffect, useRef, useState } from 'react'
 import { CALM } from '../app/flags'
 import { play } from '../audio/sound'
+import { CAM_NAMES, CAM_VIEWS, resetLook, type CamView } from '../board/look'
 import { DEMO, ME, useGame } from '../store/game'
 import { markSeen, seen } from '../store/save'
 import { act, goHome, restartMatch } from '../store/session'
@@ -16,7 +17,8 @@ import { ChoicePrompt, RevealCard, VotePrompt } from './Prompts'
 import { SoundButton } from './SoundButton'
 
 export function Hud() {
-  const { view, busy, message, detail, wholeBoard } = useGame()
+  const { view, busy, message, detail, camView } = useGame()
+  const [viewTag, setViewTag] = useState(0)
   const [menu, setMenu] = useState(false)
   const [guide, setGuide] = useState(false)
   const [firstRoll, setFirstRoll] = useState(() => !seen('roll'))
@@ -33,6 +35,19 @@ export function Hud() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  /** Next camera, with its name shown for a moment. */
+  const nextView = () => {
+    play('tap')
+    resetLook()
+    useGame.setState({ camView: CAM_VIEWS[(CAM_VIEWS.indexOf(camView) + 1) % CAM_VIEWS.length]! })
+    setViewTag(Date.now())
+  }
+  useEffect(() => {
+    if (!viewTag) return
+    const t = window.setTimeout(() => setViewTag(0), 2200)
+    return () => window.clearTimeout(t)
+  }, [viewTag])
 
   const roll = () => {
     play('tap')
@@ -53,9 +68,10 @@ export function Hud() {
         <div className="tools">
           <button type="button" className="round" aria-label="Menu" onClick={() => setMenu(true)}><Icon d="M4 7h16M4 12h16M4 17h16" /></button>
           <SoundButton />
-          <button type="button" className="round" aria-label="Whole board" aria-pressed={wholeBoard} onClick={() => useGame.setState({ wholeBoard: !wholeBoard })}><Icon d="M4 4h16v16H4zM9 9h6v6H9z" /></button>
+          <button type="button" className="round" aria-label={`View: ${CAM_NAMES[camView]}. Change view`} onClick={nextView}><Icon d={VIEW_ICON[camView]} /></button>
         </div>
       </div>
+      {viewTag > 0 && <p key={viewTag} className="viewtag" role="status"><b>{CAM_NAMES[camView]}</b><span>Drag to turn, pinch to zoom</span></p>}
 
       <div className="bottom">
         {firstRoll && myRoll && <p className="tip">Tap Roll to throw the dice</p>}
@@ -191,4 +207,11 @@ function flyCoins(card: HTMLElement | null, toPlayer: boolean): void {
     )
     run.onfinish = run.oncancel = () => coin.remove()
   }
+}
+
+/** Follow: a target. My seat: a chair. Whole board: a square inside a square. */
+const VIEW_ICON: Record<CamView, string> = {
+  follow: 'M12 4v3M12 17v3M4 12h3M17 12h3M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
+  seat: 'M7 3v17M7 13h10v7M7 9h4',
+  board: 'M4 4h16v16H4zM9 9h6v6H9z',
 }

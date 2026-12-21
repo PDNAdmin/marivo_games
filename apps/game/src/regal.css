@@ -233,3 +233,9 @@ body:has(.world) .scene { filter: saturate(1.4) contrast(1.06) brightness(1.04);
 .tag--hidden { opacity: 0; pointer-events: none; }
 .world--welcome .tags { opacity: 0; }
 @media (max-width: 720px) { .tag:not(.tag--live) > span { font-size: .7rem; padding: 3px 8px 4px; } }
+
+/* Name of the board camera, shown for a moment after the View button */
+.viewtag { position: fixed; top: calc(72px + env(safe-area-inset-top)); right: 14px; display: grid; gap: 2px; padding: 10px 16px; border-radius: 18px; background: rgb(29 16 51 / .9); border: 1.5px solid rgb(232 184 74 / .6); color: var(--paper); text-align: right; pointer-events: none; animation: viewtag 2.2s both; }
+.viewtag b { font-family: var(--display, 'Anton'), Impact, sans-serif; font-weight: 400; font-size: 1.15rem; letter-spacing: .5px; color: #E8B84A; }
+.viewtag span { font-size: .82rem; opacity: .85; }
+@keyframes viewtag { 0% { opacity: 0; transform: translateY(-6px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
