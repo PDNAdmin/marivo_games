@@ -1,6 +1,7 @@
-import { useGLTF } from '@react-three/drei'
+import { useGLTF, useTexture } from '@react-three/drei'
 import { useMemo } from 'react'
 import type { Group, Mesh, MeshStandardMaterial } from 'three'
+import picturesUrl from '../assets/figurines3d.webp'
 import agbada from '../assets/figurines/groom_agbada.glb'
 import gele from '../assets/figurines/bride_gele.glb'
 import veil from '../assets/figurines/bride_veil.glb'
@@ -42,4 +43,8 @@ export function useFigurine(index: number, guest = false): Group {
   }, [scene, guest])
 }
 /** Fetch the rest quietly, so the gallery opens at once. */
-export const preloadFigurines = () => FILES.forEach((f) => useGLTF.preload(f, DRACO))
+export const preloadFigurines = () => {
+  // The small picture first: it stands in for any figurine that is still on its way.
+  useTexture.preload(picturesUrl)
+  FILES.forEach((f) => useGLTF.preload(f, DRACO))
+}

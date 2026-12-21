@@ -2,7 +2,7 @@
 
 State on 21 Dec 2026, branch `game/teaser`. Nothing is pushed to GitHub. The game is online at https://marivo-play.vercel.app/?world=1 (Vercel project `marivo-play`, separate from the website).
 
-**Online since 21 Dec, 18:00:** commit `f0e09c5` (keys only on exact landing, true step counts, slower opponents, Continue on cards, centred pieces, board views). Previous version, for rollback: `npx vercel promote https://marivo-play-eyp0sb1r2-pdna-dmin.vercel.app`.
+**Online since 21 Dec, 18:00:** commit `f0e09c5` plus the slow-connection board fix (keys only on exact landing, true step counts, slower opponents, Continue on cards, centred pieces, board views). Previous version, for rollback: `npx vercel promote https://marivo-play-eyp0sb1r2-pdna-dmin.vercel.app`.
 
 **Done on 20 Dec, evening:** instant title picture with the story playing while the 3D loads (2 to 5 s to the first tap on a slow phone connection, was about 30 s); purple and gold buttons and player cards; redrawn pictures for the 13 spaces that had none; bigger space names; the piece gallery as a stage with curtains; a full-screen Knot Key that flies to the player card; thick gold-edged cards; the winner under the arch with fireworks, petals and a certificate. Full match: 6.7 min, no errors.
 

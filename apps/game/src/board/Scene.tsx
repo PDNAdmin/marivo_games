@@ -115,7 +115,7 @@ export function Scene() {
         {NEW_BOARD ? <Town /> : <World />}
         {players?.map((p, seat) => <Token key={p.id} player={p} seat={seat} />)}
         <Couple />
-        <MomentProps />
+        <Suspense fallback={null}><MomentProps /></Suspense>
         <Particles />
         <Dice />
         </group>

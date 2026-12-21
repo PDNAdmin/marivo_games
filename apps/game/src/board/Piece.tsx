@@ -85,9 +85,12 @@ export function Piece({ index, heading }: { index: number; heading?: RefObject<n
         <ringGeometry args={[0.36, 0.45, 48]} />
         <meshBasicMaterial color={piece.color} transparent depthWrite={false} toneMapped={false} />
       </mesh>
+      {/* A late file must hide only this piece, never the board around it. */}
+      <Suspense fallback={null}>
       <Instead of={<Picture index={index} />}>
         <Suspense fallback={<Picture index={index} />}><Model index={index} heading={heading} /></Suspense>
       </Instead>
+      </Suspense>
     </>
   )
 }
